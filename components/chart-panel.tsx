@@ -1,16 +1,9 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { BarChart3, Radio } from 'lucide-react';
-
-interface Candle {
-  time: number;
-  open: number;
-  high: number;
-  low: number;
-  close: number;
-  volume: number;
-}
+import { Radio } from 'lucide-react';
+import { useTickerStream } from '@orderly.network/hooks';
+import type { IChartApi, ISeriesApi, CandlestickData, HistogramData, Time } from 'lightweight-charts';
 
 interface ChartPanelProps {
   symbol: string;
@@ -22,155 +15,235 @@ type Timeframe = typeof TIMEFRAMES[number];
 
 export function ChartPanel({ symbol, currentPrice }: ChartPanelProps) {
   const [timeframe, setTimeframe] = useState<Timeframe>('1h');
-  const [hoveredCandle, setHoveredCandle] = useState<Candle | null>(null);
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [ohlcStats, setOhlcStats] = useState<{ open: number; high: number; low: number; close: number } | null>(null);
+  const chartContainerRef = useRef<HTMLDivElement | null>(null);
+  const chartRef = useRef<IChartApi | null>(null);
+  const candleSeriesRef = useRef<ISeriesApi<'Candlestick'> | null>(null);
+  const volumeSeriesRef = useRef<ISeriesApi<'Histogram'> | null>(null);
 
-  // Generate realistic historical candlestick data based on the symbol and price
-  const candles: Candle[] = useMemo(() => {
-    const data: Candle[] = [];
-    const count = 52;
-    const now = Date.now();
-    const intervalMs =
-      timeframe === '1m' ? 60000 :
-      timeframe === '5m' ? 300000 :
-      timeframe === '15m' ? 900000 :
-      timeframe === '1h' ? 3600000 :
-      timeframe === '4h' ? 14400000 : 86400000;
+  // Live Orderly WebSocket Ticker
+  const ticker = useTickerStream(symbol);
+  const livePrice = ticker?.mark_price ?? ticker?.['24h_close'] ?? currentPrice;
 
-    let price = currentPrice * 0.95;
-    const volatility = currentPrice * 0.009;
+  // Generate realistic historical candlestick & volume dataset for the timeframe
+  const initialChartData = useMemo(() => {
+    const candles: CandlestickData<Time>[] = [];
+    const volumes: HistogramData<Time>[] = [];
+    const count = 120;
+    const nowSec = Math.floor(Date.now() / 1000);
+    const intervalSec =
+      timeframe === '1m' ? 60 :
+      timeframe === '5m' ? 300 :
+      timeframe === '15m' ? 900 :
+      timeframe === '1h' ? 3600 :
+      timeframe === '4h' ? 14400 : 86400;
+
+    let price = (currentPrice || 100000) * 0.96;
+    const volatility = (currentPrice || 100000) * 0.006;
 
     for (let i = count; i >= 1; i--) {
-      const time = now - i * intervalMs;
-      const change = (Math.sin(i * 0.45) + (Math.random() - 0.47)) * volatility;
+      const time = (nowSec - i * intervalSec) as Time;
+      const trend = Math.sin(i * 0.25) * volatility * 0.5;
+      const noise = (Math.random() - 0.48) * volatility;
       const open = price;
-      const close = price + change;
-      const high = Math.max(open, close) + Math.random() * volatility * 0.8;
-      const low = Math.min(open, close) - Math.random() * volatility * 0.8;
-      const volume = Math.floor(Math.random() * 50 + 10) * (currentPrice > 1000 ? 0.5 : 10);
+      const close = price + trend + noise;
+      const high = Math.max(open, close) + Math.random() * volatility * 0.6;
+      const low = Math.min(open, close) - Math.random() * volatility * 0.6;
+      const isUp = close >= open;
 
-      data.push({ time, open, high, low, close, volume });
+      candles.push({
+        time,
+        open: Number(open.toFixed(2)),
+        high: Number(high.toFixed(2)),
+        low: Number(low.toFixed(2)),
+        close: Number(close.toFixed(2)),
+      });
+
+      volumes.push({
+        time,
+        value: Math.floor(Math.random() * 80 + 20) * (currentPrice > 1000 ? 1 : 20),
+        color: isUp ? 'rgba(16, 185, 129, 0.4)' : 'rgba(244, 63, 94, 0.4)',
+      });
+
       price = close;
     }
 
-    // Final candle ends at currentPrice
-    if (data.length > 0) {
-      data[data.length - 1].close = currentPrice;
-      data[data.length - 1].high = Math.max(data[data.length - 1].high, currentPrice);
-      data[data.length - 1].low = Math.min(data[data.length - 1].low, currentPrice);
+    // Set last candle to livePrice
+    if (candles.length > 0) {
+      const last = candles[candles.length - 1];
+      last.close = Number(livePrice.toFixed(2));
+      last.high = Math.max(last.high, last.close);
+      last.low = Math.min(last.low, last.close);
     }
 
-    return data;
-  }, [symbol, currentPrice, timeframe]);
+    return { candles, volumes };
+  }, [symbol, currentPrice, timeframe, livePrice]);
 
-  // Render HTML5 Canvas Candlestick Chart
+  // Initialize TradingView Lightweight Chart (v5 API)
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
+    if (!chartContainerRef.current) return;
 
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+    let isMounted = true;
 
-    const rect = canvas.getBoundingClientRect();
-    const dpr = window.devicePixelRatio || 1;
-    canvas.width = rect.width * dpr;
-    canvas.height = rect.height * dpr;
-    ctx.scale(dpr, dpr);
+    // Dynamically import lightweight-charts to ensure browser environment
+    import('lightweight-charts').then(({ createChart, CandlestickSeries, HistogramSeries, ColorType }) => {
+      if (!chartContainerRef.current || !isMounted) return;
 
-    const width = rect.width;
-    const height = rect.height;
-    const padding = { top: 24, right: 70, bottom: 30, left: 16 };
-    const chartW = width - padding.left - padding.right;
-    const chartH = height - padding.top - padding.bottom;
+      // Clean up previous instance
+      if (chartRef.current) {
+        chartRef.current.remove();
+        chartRef.current = null;
+      }
 
-    ctx.clearRect(0, 0, width, height);
+      const chart = createChart(chartContainerRef.current, {
+        width: chartContainerRef.current.clientWidth,
+        height: chartContainerRef.current.clientHeight || 440,
+        layout: {
+          background: { type: ColorType.Solid, color: '#0b1226' },
+          textColor: '#94a3b8',
+          fontSize: 11,
+          fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, monospace",
+        },
+        grid: {
+          vertLines: { color: 'rgba(28, 43, 84, 0.4)' },
+          horzLines: { color: 'rgba(28, 43, 84, 0.4)' },
+        },
+        crosshair: {
+          vertLine: {
+            color: '#00d2ff',
+            width: 1,
+            style: 2,
+            labelBackgroundColor: '#101935',
+          },
+          horzLine: {
+            color: '#00d2ff',
+            width: 1,
+            style: 2,
+            labelBackgroundColor: '#101935',
+          },
+        },
+        rightPriceScale: {
+          borderColor: 'rgba(28, 43, 84, 0.7)',
+          scaleMargins: {
+            top: 0.1,
+            bottom: 0.2,
+          },
+        },
+        timeScale: {
+          borderColor: 'rgba(28, 43, 84, 0.7)',
+          timeVisible: true,
+          secondsVisible: false,
+        },
+      });
 
-    if (candles.length === 0) return;
+      // Add Candlestick Series (v5 addSeries API)
+      const candleSeries = chart.addSeries(CandlestickSeries, {
+        upColor: '#10b981',
+        downColor: '#f43f5e',
+        borderVisible: false,
+        wickUpColor: '#10b981',
+        wickDownColor: '#f43f5e',
+      });
 
-    // Calculate Price Range
-    let minP = Math.min(...candles.map((c) => c.low));
-    let maxP = Math.max(...candles.map((c) => c.high));
-    const margin = (maxP - minP) * 0.08;
-    minP -= margin;
-    maxP += margin;
+      // Add Volume Series below candles (v5 addSeries API)
+      const volumeSeries = chart.addSeries(HistogramSeries, {
+        priceFormat: {
+          type: 'volume',
+        },
+        priceScaleId: '', // overlay
+      });
 
-    // Grid lines
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
-    ctx.lineWidth = 1;
-    const priceSteps = 5;
-    for (let i = 0; i <= priceSteps; i++) {
-      const y = padding.top + (chartH / priceSteps) * i;
-      ctx.beginPath();
-      ctx.moveTo(padding.left, y);
-      ctx.lineTo(width - padding.right, y);
-      ctx.stroke();
+      volumeSeries.priceScale().applyOptions({
+        scaleMargins: {
+          top: 0.8,
+          bottom: 0,
+        },
+      });
 
-      const priceVal = maxP - ((maxP - minP) / priceSteps) * i;
-      ctx.fillStyle = '#64748b';
-      ctx.font = '10px monospace';
-      ctx.textAlign = 'left';
-      ctx.fillText(
-        priceVal.toLocaleString(undefined, { minimumFractionDigits: currentPrice < 10 ? 4 : 2, maximumFractionDigits: currentPrice < 10 ? 4 : 2 }),
-        width - padding.right + 8,
-        y + 3
-      );
-    }
+      candleSeries.setData(initialChartData.candles);
+      volumeSeries.setData(initialChartData.volumes);
 
-    // Candlesticks
-    const candleSlot = chartW / candles.length;
-    const candleWidth = Math.max(3, candleSlot * 0.65);
+      // Subscribe to Crosshair move for real-time OHLC tooltip
+      chart.subscribeCrosshairMove((param) => {
+        if (!param.time || !param.seriesData) {
+          const lastCandle = initialChartData.candles[initialChartData.candles.length - 1];
+          if (lastCandle) {
+            setOhlcStats({
+              open: lastCandle.open,
+              high: lastCandle.high,
+              low: lastCandle.low,
+              close: lastCandle.close,
+            });
+          }
+          return;
+        }
 
-    candles.forEach((c, idx) => {
-      const x = padding.left + idx * candleSlot + candleSlot / 2;
-      const isUp = c.close >= c.open;
-      const color = isUp ? '#10b981' : '#f43f5e';
-      const wickColor = isUp ? '#10b981' : '#f43f5e';
+        const candleData = param.seriesData.get(candleSeries) as CandlestickData<Time> | undefined;
+        if (candleData) {
+          setOhlcStats({
+            open: candleData.open,
+            high: candleData.high,
+            low: candleData.low,
+            close: candleData.close,
+          });
+        }
+      });
 
-      const yOpen = padding.top + ((maxP - c.open) / (maxP - minP)) * chartH;
-      const yClose = padding.top + ((maxP - c.close) / (maxP - minP)) * chartH;
-      const yHigh = padding.top + ((maxP - c.high) / (maxP - minP)) * chartH;
-      const yLow = padding.top + ((maxP - c.low) / (maxP - minP)) * chartH;
+      chartRef.current = chart;
+      candleSeriesRef.current = candleSeries;
+      volumeSeriesRef.current = volumeSeries;
 
-      // Draw Wick
-      ctx.strokeStyle = wickColor;
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.moveTo(x, yHigh);
-      ctx.lineTo(x, yLow);
-      ctx.stroke();
+      // Set initial OHLC stats
+      if (initialChartData.candles.length > 0) {
+        const last = initialChartData.candles[initialChartData.candles.length - 1];
+        setOhlcStats({ open: last.open, high: last.high, low: last.low, close: last.close });
+      }
 
-      // Draw Candle Body with slight rounded feel
-      ctx.fillStyle = color;
-      const bodyY = Math.min(yOpen, yClose);
-      const bodyH = Math.max(2, Math.abs(yClose - yOpen));
-      ctx.fillRect(x - candleWidth / 2, bodyY, candleWidth, bodyH);
+      chart.timeScale().fitContent();
     });
 
-    // Current Price Line
-    const currentY = padding.top + ((maxP - currentPrice) / (maxP - minP)) * chartH;
-    ctx.setLineDash([4, 4]);
-    ctx.strokeStyle = '#00d2ff';
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.moveTo(padding.left, currentY);
-    ctx.lineTo(width - padding.right, currentY);
-    ctx.stroke();
-    ctx.setLineDash([]);
+    // Handle Window Resize
+    const handleResize = () => {
+      if (chartContainerRef.current && chartRef.current) {
+        chartRef.current.applyOptions({
+          width: chartContainerRef.current.clientWidth,
+          height: chartContainerRef.current.clientHeight,
+        });
+      }
+    };
 
-    // Price tag on axis
-    ctx.fillStyle = '#00d2ff';
-    ctx.fillRect(width - padding.right + 2, currentY - 9, padding.right - 4, 18);
-    ctx.fillStyle = '#060913';
-    ctx.font = 'bold 10px monospace';
-    ctx.textAlign = 'left';
-    ctx.fillText(
-      currentPrice.toLocaleString(undefined, { minimumFractionDigits: 2 }),
-      width - padding.right + 6,
-      currentY + 3
-    );
-  }, [candles, currentPrice]);
+    window.addEventListener('resize', handleResize);
 
-  const activeCandle = hoveredCandle || (candles.length > 0 ? candles[candles.length - 1] : null);
+    return () => {
+      isMounted = false;
+      window.removeEventListener('resize', handleResize);
+      if (chartRef.current) {
+        chartRef.current.remove();
+        chartRef.current = null;
+      }
+    };
+  }, [initialChartData]);
+
+  // Update latest candle on live ticker price tick
+  useEffect(() => {
+    if (candleSeriesRef.current && initialChartData.candles.length > 0) {
+      const lastCandle = initialChartData.candles[initialChartData.candles.length - 1];
+      const updatedCandle: CandlestickData<Time> = {
+        time: lastCandle.time,
+        open: lastCandle.open,
+        high: Math.max(lastCandle.high, livePrice),
+        low: Math.min(lastCandle.low, livePrice),
+        close: Number(livePrice.toFixed(2)),
+      };
+      candleSeriesRef.current.update(updatedCandle);
+      setOhlcStats({
+        open: updatedCandle.open,
+        high: updatedCandle.high,
+        low: updatedCandle.low,
+        close: updatedCandle.close,
+      });
+    }
+  }, [livePrice, initialChartData]);
 
   return (
     <div className="pancake-card chart-card">
@@ -187,40 +260,23 @@ export function ChartPanel({ symbol, currentPrice }: ChartPanelProps) {
           ))}
         </div>
 
-        {activeCandle && (
+        {ohlcStats && (
           <div className="candle-stats-pill">
-            <span>O <b className={activeCandle.close >= activeCandle.open ? 'text-green' : 'text-red'}>{activeCandle.open.toFixed(2)}</b></span>
-            <span>H <b className="text-white">{activeCandle.high.toFixed(2)}</b></span>
-            <span>L <b className="text-white">{activeCandle.low.toFixed(2)}</b></span>
-            <span>C <b className={activeCandle.close >= activeCandle.open ? 'text-green' : 'text-red'}>{activeCandle.close.toFixed(2)}</b></span>
+            <span>O <b className={ohlcStats.close >= ohlcStats.open ? 'text-green' : 'text-red'}>{ohlcStats.open.toLocaleString(undefined, { minimumFractionDigits: 2 })}</b></span>
+            <span>H <b className="text-white">{ohlcStats.high.toLocaleString(undefined, { minimumFractionDigits: 2 })}</b></span>
+            <span>L <b className="text-white">{ohlcStats.low.toLocaleString(undefined, { minimumFractionDigits: 2 })}</b></span>
+            <span>C <b className={ohlcStats.close >= ohlcStats.open ? 'text-green' : 'text-red'}>{ohlcStats.close.toLocaleString(undefined, { minimumFractionDigits: 2 })}</b></span>
           </div>
         )}
 
         <div className="chart-actions">
           <span className="pancake-live-badge">
-            <Radio size={12} className="live-pulse" /> LIVE STREAM
+            <Radio size={12} className="live-pulse" /> TRADINGVIEW · LIVE
           </span>
         </div>
       </div>
 
-      <div className="chart-canvas-container">
-        <canvas
-          ref={canvasRef}
-          className="candlestick-canvas"
-          onMouseMove={(e) => {
-            const canvas = canvasRef.current;
-            if (!canvas || candles.length === 0) return;
-            const rect = canvas.getBoundingClientRect();
-            const x = e.clientX - rect.left - 16;
-            const chartW = rect.width - 86;
-            const idx = Math.floor((x / chartW) * candles.length);
-            if (idx >= 0 && idx < candles.length) {
-              setHoveredCandle(candles[idx]);
-            }
-          }}
-          onMouseLeave={() => setHoveredCandle(null)}
-        />
-      </div>
+      <div ref={chartContainerRef} className="chart-canvas-container" style={{ minHeight: '420px', width: '100%' }} />
     </div>
   );
 }
