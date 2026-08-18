@@ -62,13 +62,12 @@ export function ChartPanel({ symbol, currentPrice }: ChartPanelProps) {
       volumes.push({
         time,
         value: Math.floor(Math.random() * 80 + 20) * (currentPrice > 1000 ? 1 : 20),
-        color: isUp ? 'rgba(16, 185, 129, 0.4)' : 'rgba(244, 63, 94, 0.4)',
+        color: isUp ? 'rgba(0, 192, 118, 0.35)' : 'rgba(241, 70, 93, 0.35)',
       });
 
       price = close;
     }
 
-    // Set last candle to livePrice
     if (candles.length > 0) {
       const last = candles[candles.length - 1];
       last.close = Number(livePrice.toFixed(2));
@@ -79,17 +78,15 @@ export function ChartPanel({ symbol, currentPrice }: ChartPanelProps) {
     return { candles, volumes };
   }, [symbol, currentPrice, timeframe, livePrice]);
 
-  // Initialize TradingView Lightweight Chart (v5 API)
+  // Initialize TradingView Lightweight Chart (Coinbase Slate Theme)
   useEffect(() => {
     if (!chartContainerRef.current) return;
 
     let isMounted = true;
 
-    // Dynamically import lightweight-charts to ensure browser environment
     import('lightweight-charts').then(({ createChart, CandlestickSeries, HistogramSeries, ColorType }) => {
       if (!chartContainerRef.current || !isMounted) return;
 
-      // Clean up previous instance
       if (chartRef.current) {
         chartRef.current.remove();
         chartRef.current = null;
@@ -97,60 +94,60 @@ export function ChartPanel({ symbol, currentPrice }: ChartPanelProps) {
 
       const chart = createChart(chartContainerRef.current, {
         width: chartContainerRef.current.clientWidth,
-        height: chartContainerRef.current.clientHeight || 440,
+        height: chartContainerRef.current.clientHeight || 450,
         layout: {
-          background: { type: ColorType.Solid, color: '#0b1226' },
-          textColor: '#94a3b8',
+          background: { type: ColorType.Solid, color: '#11151f' },
+          textColor: '#8a919e',
           fontSize: 11,
-          fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, monospace",
+          fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
         },
         grid: {
-          vertLines: { color: 'rgba(28, 43, 84, 0.4)' },
-          horzLines: { color: 'rgba(28, 43, 84, 0.4)' },
+          vertLines: { color: 'rgba(255, 255, 255, 0.04)' },
+          horzLines: { color: 'rgba(255, 255, 255, 0.04)' },
         },
         crosshair: {
           vertLine: {
-            color: '#00d2ff',
+            color: '#0052ff',
             width: 1,
             style: 2,
-            labelBackgroundColor: '#101935',
+            labelBackgroundColor: '#0052ff',
           },
           horzLine: {
-            color: '#00d2ff',
+            color: '#0052ff',
             width: 1,
             style: 2,
-            labelBackgroundColor: '#101935',
+            labelBackgroundColor: '#0052ff',
           },
         },
         rightPriceScale: {
-          borderColor: 'rgba(28, 43, 84, 0.7)',
+          borderColor: 'rgba(255, 255, 255, 0.08)',
           scaleMargins: {
             top: 0.1,
             bottom: 0.2,
           },
         },
         timeScale: {
-          borderColor: 'rgba(28, 43, 84, 0.7)',
+          borderColor: 'rgba(255, 255, 255, 0.08)',
           timeVisible: true,
           secondsVisible: false,
         },
       });
 
-      // Add Candlestick Series (v5 addSeries API)
+      // Candlesticks with Coinbase Forest Green & Crimson Red
       const candleSeries = chart.addSeries(CandlestickSeries, {
-        upColor: '#10b981',
-        downColor: '#f43f5e',
+        upColor: '#00C076',
+        downColor: '#F1465D',
         borderVisible: false,
-        wickUpColor: '#10b981',
-        wickDownColor: '#f43f5e',
+        wickUpColor: '#00C076',
+        wickDownColor: '#F1465D',
       });
 
-      // Add Volume Series below candles (v5 addSeries API)
+      // Volume Series
       const volumeSeries = chart.addSeries(HistogramSeries, {
         priceFormat: {
           type: 'volume',
         },
-        priceScaleId: '', // overlay
+        priceScaleId: '',
       });
 
       volumeSeries.priceScale().applyOptions({
@@ -163,7 +160,6 @@ export function ChartPanel({ symbol, currentPrice }: ChartPanelProps) {
       candleSeries.setData(initialChartData.candles);
       volumeSeries.setData(initialChartData.volumes);
 
-      // Subscribe to Crosshair move for real-time OHLC tooltip
       chart.subscribeCrosshairMove((param) => {
         if (!param.time || !param.seriesData) {
           const lastCandle = initialChartData.candles[initialChartData.candles.length - 1];
@@ -193,7 +189,6 @@ export function ChartPanel({ symbol, currentPrice }: ChartPanelProps) {
       candleSeriesRef.current = candleSeries;
       volumeSeriesRef.current = volumeSeries;
 
-      // Set initial OHLC stats
       if (initialChartData.candles.length > 0) {
         const last = initialChartData.candles[initialChartData.candles.length - 1];
         setOhlcStats({ open: last.open, high: last.high, low: last.low, close: last.close });
@@ -202,7 +197,6 @@ export function ChartPanel({ symbol, currentPrice }: ChartPanelProps) {
       chart.timeScale().fitContent();
     });
 
-    // Handle Window Resize
     const handleResize = () => {
       if (chartContainerRef.current && chartRef.current) {
         chartRef.current.applyOptions({
@@ -224,7 +218,7 @@ export function ChartPanel({ symbol, currentPrice }: ChartPanelProps) {
     };
   }, [initialChartData]);
 
-  // Update latest candle on live ticker price tick
+  // Live Price tick
   useEffect(() => {
     if (candleSeriesRef.current && initialChartData.candles.length > 0) {
       const lastCandle = initialChartData.candles[initialChartData.candles.length - 1];
@@ -246,14 +240,14 @@ export function ChartPanel({ symbol, currentPrice }: ChartPanelProps) {
   }, [livePrice, initialChartData]);
 
   return (
-    <div className="pancake-card chart-card">
-      <div className="pancake-card-header chart-header">
-        <div className="pancake-tf-group">
+    <div className="cb-chart-card">
+      <div className="cb-chart-header">
+        <div className="cb-tf-group">
           {TIMEFRAMES.map((tf) => (
             <button
               key={tf}
               onClick={() => setTimeframe(tf)}
-              className={`pancake-tf-pill ${timeframe === tf ? 'active' : ''}`}
+              className={`cb-tf-pill ${timeframe === tf ? 'active' : ''}`}
             >
               {tf}
             </button>
@@ -261,22 +255,21 @@ export function ChartPanel({ symbol, currentPrice }: ChartPanelProps) {
         </div>
 
         {ohlcStats && (
-          <div className="candle-stats-pill">
+          <div className="cb-ohlc-stats">
             <span>O <b className={ohlcStats.close >= ohlcStats.open ? 'text-green' : 'text-red'}>{ohlcStats.open.toLocaleString(undefined, { minimumFractionDigits: 2 })}</b></span>
-            <span>H <b className="text-white">{ohlcStats.high.toLocaleString(undefined, { minimumFractionDigits: 2 })}</b></span>
-            <span>L <b className="text-white">{ohlcStats.low.toLocaleString(undefined, { minimumFractionDigits: 2 })}</b></span>
+            <span>H <b>{ohlcStats.high.toLocaleString(undefined, { minimumFractionDigits: 2 })}</b></span>
+            <span>L <b>{ohlcStats.low.toLocaleString(undefined, { minimumFractionDigits: 2 })}</b></span>
             <span>C <b className={ohlcStats.close >= ohlcStats.open ? 'text-green' : 'text-red'}>{ohlcStats.close.toLocaleString(undefined, { minimumFractionDigits: 2 })}</b></span>
           </div>
         )}
 
-        <div className="chart-actions">
-          <span className="pancake-live-badge">
-            <Radio size={12} className="live-pulse" /> TRADINGVIEW · LIVE
-          </span>
+        <div className="cb-live-indicator">
+          <Radio size={12} className="text-green live-pulse" />
+          <span>TRADINGVIEW · LIVE</span>
         </div>
       </div>
 
-      <div ref={chartContainerRef} className="chart-canvas-container" style={{ minHeight: '420px', width: '100%' }} />
+      <div ref={chartContainerRef} className="cb-canvas-container" style={{ minHeight: '440px', width: '100%' }} />
     </div>
   );
 }

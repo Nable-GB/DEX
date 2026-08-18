@@ -1,8 +1,9 @@
 'use client';
 
 import React, { useState } from 'react';
-import { useFundingRate, useMarkets, useTickerStream } from '@orderly.network/hooks';
-import { Star, ChevronDown, LayoutGrid, Clock, Zap, TrendingUp, TrendingDown } from 'lucide-react';
+import { useFundingRate, useTickerStream } from '@orderly.network/hooks';
+import { ChevronDown, Star, Clock, Zap, ArrowUpRight, ArrowDownRight } from 'lucide-react';
+import { CryptoIcon } from './crypto-icons';
 
 export interface MarketInfo {
   symbol: string;
@@ -20,7 +21,7 @@ export interface MarketInfo {
 export const DEFAULT_MARKETS: MarketInfo[] = [
   {
     symbol: 'PERP_ETH_USDC',
-    displaySymbol: 'ETH-PERP',
+    displaySymbol: 'ETH / USDC',
     base: 'ETH',
     quote: 'USDC',
     price: 1895.86,
@@ -32,7 +33,7 @@ export const DEFAULT_MARKETS: MarketInfo[] = [
   },
   {
     symbol: 'PERP_BTC_USDC',
-    displaySymbol: 'BTC-PERP',
+    displaySymbol: 'BTC / USDC',
     base: 'BTC',
     quote: 'USDC',
     price: 64131.0,
@@ -44,7 +45,7 @@ export const DEFAULT_MARKETS: MarketInfo[] = [
   },
   {
     symbol: 'PERP_SOL_USDC',
-    displaySymbol: 'SOL-PERP',
+    displaySymbol: 'SOL / USDC',
     base: 'SOL',
     quote: 'USDC',
     price: 75.862,
@@ -55,8 +56,44 @@ export const DEFAULT_MARKETS: MarketInfo[] = [
     maxLeverage: 100,
   },
   {
+    symbol: 'PERP_SUI_USDC',
+    displaySymbol: 'SUI / USDC',
+    base: 'SUI',
+    quote: 'USDC',
+    price: 0.647,
+    change24h: 2.39,
+    high24h: 0.68,
+    low24h: 0.61,
+    volume24h: 482910,
+    maxLeverage: 50,
+  },
+  {
+    symbol: 'PERP_LINK_USDC',
+    displaySymbol: 'LINK / USDC',
+    base: 'LINK',
+    quote: 'USDC',
+    price: 9.427,
+    change24h: -0.86,
+    high24h: 9.8,
+    low24h: 9.2,
+    volume24h: 731700,
+    maxLeverage: 20,
+  },
+  {
+    symbol: 'PERP_DOGE_USDC',
+    displaySymbol: 'DOGE / USDC',
+    base: 'DOGE',
+    quote: 'USDC',
+    price: 0.1245,
+    change24h: -1.15,
+    high24h: 0.13,
+    low24h: 0.12,
+    volume24h: 12500000,
+    maxLeverage: 50,
+  },
+  {
     symbol: 'PERP_HBAR_USDC',
-    displaySymbol: 'HBAR-PERP',
+    displaySymbol: 'HBAR / USDC',
     base: 'HBAR',
     quote: 'USDC',
     price: 0.06555,
@@ -68,7 +105,7 @@ export const DEFAULT_MARKETS: MarketInfo[] = [
   },
   {
     symbol: 'PERP_ZEC_USDC',
-    displaySymbol: 'ZEC-PERP',
+    displaySymbol: 'ZEC / USDC',
     base: 'ZEC',
     quote: 'USDC',
     price: 506.37,
@@ -77,30 +114,6 @@ export const DEFAULT_MARKETS: MarketInfo[] = [
     low24h: 498.0,
     volume24h: 756980,
     maxLeverage: 20,
-  },
-  {
-    symbol: 'PERP_LINK_USDC',
-    displaySymbol: 'LINK-PERP',
-    base: 'LINK',
-    quote: 'USDC',
-    price: 9.427,
-    change24h: -0.86,
-    high24h: 9.8,
-    low24h: 9.2,
-    volume24h: 731700,
-    maxLeverage: 20,
-  },
-  {
-    symbol: 'PERP_SUI_USDC',
-    displaySymbol: 'SUI-PERP',
-    base: 'SUI',
-    quote: 'USDC',
-    price: 0.647,
-    change24h: 2.39,
-    high24h: 0.68,
-    low24h: 0.61,
-    volume24h: 482910,
-    maxLeverage: 50,
   },
 ];
 
@@ -114,7 +127,6 @@ export function MarketHeader({ selectedMarket, onSelectMarket, markets = DEFAULT
   const ticker = useTickerStream(selectedMarket.symbol);
   const funding = useFundingRate(selectedMarket.symbol);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const [isFavorite, setIsFavorite] = useState(true);
 
   const livePrice = ticker?.mark_price ?? ticker?.['24h_close'] ?? selectedMarket.price;
   const liveChange = ticker?.change !== undefined ? ticker.change * 100 : selectedMarket.change24h;
@@ -125,36 +137,32 @@ export function MarketHeader({ selectedMarket, onSelectMarket, markets = DEFAULT
     maximumFractionDigits: livePrice < 10 ? 4 : 2,
   });
 
-  const markPrice = Number((livePrice * 0.9999).toFixed(2));
-  const indexPrice = Number((livePrice * 0.9997).toFixed(2));
   const formattedFunding = funding?.est_funding_rate
     ? `${(parseFloat(funding.est_funding_rate) * 100).toFixed(4)}%`
     : '0.0100%';
 
   return (
-    <div className="pro-market-ticker-header">
-      {/* Left: Star + Pair Dropdown Selector */}
-      <div className="ticker-left-selector">
-        <button
-          type="button"
-          onClick={() => setIsFavorite(!isFavorite)}
-          className="star-fav-btn"
-          title="Toggle favorite"
-        >
-          <Star size={14} fill={isFavorite ? '#f0b90b' : 'none'} color={isFavorite ? '#f0b90b' : '#64748b'} />
-        </button>
+    <div className="cb-market-header">
+      {/* Left: Token Logo + Dropdown Selector */}
+      <div className="cb-market-selector-box">
+        <div className="cb-pair-trigger" onClick={() => setIsDropdownOpen(!isDropdownOpen)}>
+          <CryptoIcon symbol={selectedMarket.base} size={28} />
+          <div className="cb-pair-names">
+            <div className="cb-symbol-row">
+              <span className="cb-base-name">{selectedMarket.base}</span>
+              <span className="cb-quote-name">/ USDC</span>
+              <span className="cb-perp-tag">PERP</span>
+              <ChevronDown size={14} className="cb-arrow" />
+            </div>
+            <span className="cb-sub-network">Arbitrum Sepolia</span>
+          </div>
+        </div>
 
-        <div className="pair-dropdown-wrapper">
-          <button
-            onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-            className="pair-dropdown-trigger"
-          >
-            <span className="pair-name">{selectedMarket.displaySymbol}</span>
-            <ChevronDown size={14} className="chevron-icon" />
-          </button>
-
-          {isDropdownOpen && (
-            <div className="pair-dropdown-popup">
+        {/* Dropdown Menu */}
+        {isDropdownOpen && (
+          <div className="cb-dropdown-panel">
+            <div className="cb-dropdown-title">Select Market</div>
+            <div className="cb-dropdown-list">
               {markets.map((m) => (
                 <div
                   key={m.symbol}
@@ -162,74 +170,81 @@ export function MarketHeader({ selectedMarket, onSelectMarket, markets = DEFAULT
                     onSelectMarket(m);
                     setIsDropdownOpen(false);
                   }}
-                  className={`pair-dropdown-row ${m.symbol === selectedMarket.symbol ? 'active' : ''}`}
+                  className={`cb-dropdown-item ${m.symbol === selectedMarket.symbol ? 'active' : ''}`}
                 >
-                  <span className="row-symbol">{m.displaySymbol}</span>
-                  <span className="row-price">${m.price.toLocaleString()}</span>
-                  <span className={`row-chg ${m.change24h >= 0 ? 'text-green' : 'text-red'}`}>
-                    {m.change24h >= 0 ? '+' : ''}{m.change24h.toFixed(2)}%
-                  </span>
+                  <div className="cb-item-left">
+                    <CryptoIcon symbol={m.base} size={22} />
+                    <div className="cb-item-names">
+                      <b>{m.base}</b>
+                      <span>{m.maxLeverage}x Lev</span>
+                    </div>
+                  </div>
+                  <div className="cb-item-right">
+                    <b>${m.price.toLocaleString(undefined, { minimumFractionDigits: m.price < 10 ? 4 : 2 })}</b>
+                    <span className={m.change24h >= 0 ? 'text-green' : 'text-red'}>
+                      {m.change24h >= 0 ? '+' : ''}{m.change24h.toFixed(2)}%
+                    </span>
+                  </div>
                 </div>
               ))}
             </div>
-          )}
-        </div>
-
-        {/* Big Live Price */}
-        <div className="ticker-big-price-box">
-          <span className="ticker-big-price">${formattedPrice}</span>
-        </div>
+          </div>
+        )}
       </div>
 
-      {/* Center/Right: Detailed Institutional Stats */}
-      <div className="ticker-stats-stream">
-        {/* 24h Change */}
-        <div className="pro-stat-item">
-          <span className="stat-label">24h change</span>
-          <span className={`stat-value font-mono ${isPositive ? 'text-green' : 'text-red'}`}>
-            {isPositive ? '+' : ''}{(livePrice * (liveChange / 100)).toFixed(2)} / {isPositive ? '+' : ''}{liveChange.toFixed(2)}%
+      {/* Center: Clean Big Price & 24h Stats */}
+      <div className="cb-header-stats-group">
+        {/* Main Price */}
+        <div className="cb-price-cell">
+          <span className="cb-price-val">${formattedPrice}</span>
+          <span className={`cb-change-badge ${isPositive ? 'positive' : 'negative'}`}>
+            {isPositive ? <ArrowUpRight size={13} /> : <ArrowDownRight size={13} />}
+            {isPositive ? '+' : ''}{liveChange.toFixed(2)}%
           </span>
         </div>
 
-        {/* Mark Price */}
-        <div className="pro-stat-item">
-          <span className="stat-label">Mark</span>
-          <span className="stat-value font-mono">{markPrice.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+        <div className="cb-stat-divider" />
+
+        {/* 24h High */}
+        <div className="cb-stat-pill">
+          <span className="cb-stat-k">24h High</span>
+          <span className="cb-stat-v">${selectedMarket.high24h.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
         </div>
 
-        {/* Index Price */}
-        <div className="pro-stat-item">
-          <span className="stat-label">Index</span>
-          <span className="stat-value font-mono">{indexPrice.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+        {/* 24h Low */}
+        <div className="cb-stat-pill">
+          <span className="cb-stat-k">24h Low</span>
+          <span className="cb-stat-v">${selectedMarket.low24h.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
         </div>
 
         {/* 24h Volume */}
-        <div className="pro-stat-item">
-          <span className="stat-label">24h volume</span>
-          <span className="stat-value font-mono">{(selectedMarket.volume24h / 1e6).toFixed(2)}M</span>
+        <div className="cb-stat-pill">
+          <span className="cb-stat-k">24h Volume</span>
+          <span className="cb-stat-v">${(selectedMarket.volume24h / 1e6).toFixed(2)}M</span>
         </div>
 
-        {/* Predicted Funding Rate */}
-        <div className="pro-stat-item">
-          <span className="stat-label">Pred. funding rate</span>
-          <span className="stat-value font-mono text-yellow">
-            {formattedFunding} <small className="text-muted">in {funding?.countDown || '05:54:24'}</small>
-          </span>
-        </div>
-
-        {/* Open Interest */}
-        <div className="pro-stat-item">
-          <span className="stat-label">Open interest</span>
-          <span className="stat-value font-mono">31.13M USDC</span>
+        {/* Funding Rate */}
+        <div className="cb-stat-pill highlight">
+          <span className="cb-stat-k">Funding / 8h</span>
+          <span className="cb-stat-v text-cyan">{formattedFunding}</span>
         </div>
       </div>
 
-      {/* Right: Layout Switcher */}
-      <div className="ticker-right-tools">
-        <button className="layout-tool-btn" title="Customize Terminal Layout">
-          <LayoutGrid size={14} />
-          <span>Layout</span>
-        </button>
+      {/* Right Quick Tokens Carousel */}
+      <div className="cb-quick-tokens-bar">
+        {markets.slice(0, 4).map((m) => (
+          <button
+            key={m.symbol}
+            onClick={() => onSelectMarket(m)}
+            className={`cb-quick-token-chip ${m.symbol === selectedMarket.symbol ? 'active' : ''}`}
+          >
+            <CryptoIcon symbol={m.base} size={16} />
+            <span className="chip-code">{m.base}</span>
+            <span className={`chip-chg ${m.change24h >= 0 ? 'text-green' : 'text-red'}`}>
+              {m.change24h >= 0 ? '+' : ''}{m.change24h.toFixed(1)}%
+            </span>
+          </button>
+        ))}
       </div>
     </div>
   );

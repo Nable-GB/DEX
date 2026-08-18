@@ -3,7 +3,6 @@
 import React, { useState, useEffect } from 'react';
 import { WalletConnectButton } from './wallet-connect-button';
 import { MarketHeader, DEFAULT_MARKETS, MarketInfo } from './market-header';
-import { MarketSidebar } from './market-sidebar';
 import { ChartPanel } from './chart-panel';
 import { OrderbookPanel } from './orderbook-panel';
 import { OrderEntryPanel } from './order-entry-panel';
@@ -11,11 +10,12 @@ import { PortfolioPanel } from './portfolio-panel';
 import { SaasProductsView } from './saas-products-view';
 import { SaasPricingView } from './saas-pricing-view';
 import { SaasOnboardingModal } from './saas-onboarding-modal';
-import { BarChart2, BookOpen, Layers, Send, Sparkles, Activity, ShieldCheck, Globe, Wifi } from 'lucide-react';
+import { CryptoIcon } from './crypto-icons';
+import { BarChart2, BookOpen, Layers, Send, Sparkles, ShieldCheck, Wifi } from 'lucide-react';
 import { VerichainLogo } from './verichain-logo';
 
-export type MainNavView = 'trade' | 'portfolio' | 'markets' | 'products' | 'pricing';
-type MobileViewTab = 'chart' | 'book' | 'trade' | 'portfolio' | 'markets';
+export type MainNavView = 'trade' | 'portfolio' | 'products' | 'pricing';
+type MobileViewTab = 'chart' | 'book' | 'trade' | 'portfolio';
 
 export function TradingWorkspace() {
   const [activeView, setActiveView] = useState<MainNavView>('trade');
@@ -35,7 +35,6 @@ export function TradingWorkspace() {
         if (hash === 'products') setActiveView('products');
         else if (hash === 'pricing') setActiveView('pricing');
         else if (hash === 'trade') setActiveView('trade');
-        else if (hash === 'portfolio') setActiveView('trade');
       };
       handleHashChange();
       window.addEventListener('hashchange', handleHashChange);
@@ -45,7 +44,7 @@ export function TradingWorkspace() {
 
   const handlePriceSelect = (price: number) => {
     setSelectedPrice(price);
-    if (typeof window !== 'undefined' && window.innerWidth <= 850) {
+    if (typeof window !== 'undefined' && window.innerWidth <= 900) {
       setMobileTab('trade');
     }
   };
@@ -56,60 +55,49 @@ export function TradingWorkspace() {
   };
 
   return (
-    <div className="pro-terminal-root">
+    <div className="cb-app-shell">
       {/* Top Testnet Safeguard Banner */}
-      <div className="pro-safeguard-banner" role="banner">
-        <span className="pro-live-dot" />
-        <span>ORDERLY TESTNET · ARBITRUM SEPOLIA (CHAIN ID 421614) · ZERO REAL FUNDS AT RISK</span>
+      <div className="cb-safeguard-banner" role="banner">
+        <span className="cb-live-pulse-dot" />
+        <span>ORDERLY TESTNET · ARBITRUM SEPOLIA · ZERO REAL FUNDS AT RISK</span>
       </div>
 
-      {/* Main Top Header */}
-      <header className="pro-top-navbar">
-        <div className="navbar-left">
-          <div className="brand-logo-wrap" onClick={() => setActiveView('trade')} style={{ cursor: 'pointer' }}>
-            <VerichainLogo size={26} />
+      {/* Main Top Navigation Header */}
+      <header className="cb-navbar">
+        <div className="cb-nav-left">
+          <div className="cb-brand-logo" onClick={() => setActiveView('trade')} style={{ cursor: 'pointer' }}>
+            <VerichainLogo size={28} />
           </div>
 
-          <nav className="pro-nav-links" aria-label="Main Navigation">
+          <nav className="cb-nav-links" aria-label="Main Navigation">
             <button
               onClick={() => { setActiveView('trade'); window.location.hash = 'trade'; }}
-              className={`pro-nav-link ${activeView === 'trade' ? 'active' : ''}`}
+              className={`cb-nav-btn ${activeView === 'trade' ? 'active' : ''}`}
             >
               Trade
             </button>
             <button
-              onClick={() => { setActiveView('trade'); window.location.hash = 'trade'; }}
-              className="pro-nav-link"
-            >
-              Portfolio
-            </button>
-            <button
               onClick={() => { setActiveView('products'); window.location.hash = 'products'; }}
-              className={`pro-nav-link ${activeView === 'products' ? 'active' : ''}`}
+              className={`cb-nav-btn ${activeView === 'products' ? 'active' : ''}`}
             >
               Products
             </button>
             <button
               onClick={() => { setActiveView('pricing'); window.location.hash = 'pricing'; }}
-              className={`pro-nav-link ${activeView === 'pricing' ? 'active' : ''}`}
+              className={`cb-nav-btn ${activeView === 'pricing' ? 'active' : ''}`}
             >
               Pricing & SaaS
             </button>
           </nav>
         </div>
 
-        <div className="navbar-right">
-          <div className="account-equity-badge">
-            <span className="equity-label">Total value</span>
-            <span className="equity-value font-mono">-- USDC</span>
-          </div>
-
+        <div className="cb-nav-right">
           <button
             onClick={() => handleOpenOnboarding('whitelabel-dex')}
-            className="pro-book-demo-btn"
+            className="cb-demo-btn"
             title="Book a B2B SaaS Demo"
           >
-            <Sparkles size={13} className="text-cyan" />
+            <Sparkles size={14} className="text-cyan" />
             <span>SaaS Solutions</span>
           </button>
 
@@ -117,10 +105,10 @@ export function TradingWorkspace() {
         </div>
       </header>
 
-      {/* VIEW: PRO TRADING TERMINAL */}
+      {/* VIEW: TRADING WORKSPACE */}
       {activeView === 'trade' && (
-        <main className="pro-terminal-main">
-          {/* Institutional Stats Subheader Bar */}
+        <main className="cb-trading-main">
+          {/* Top Ticker & Market Header Bar */}
           <MarketHeader
             selectedMarket={selectedMarket}
             onSelectMarket={(m) => {
@@ -131,75 +119,59 @@ export function TradingWorkspace() {
           />
 
           {/* Mobile Task Switcher */}
-          <div className="mobile-pro-tabs">
-            <button
-              onClick={() => setMobileTab('markets')}
-              className={`mob-tab ${mobileTab === 'markets' ? 'active' : ''}`}
-            >
-              <Activity size={14} />
-              <span>Markets</span>
-            </button>
+          <div className="cb-mobile-tabs">
             <button
               onClick={() => setMobileTab('chart')}
-              className={`mob-tab ${mobileTab === 'chart' ? 'active' : ''}`}
+              className={`cb-mob-tab ${mobileTab === 'chart' ? 'active' : ''}`}
             >
-              <BarChart2 size={14} />
+              <BarChart2 size={16} />
               <span>Chart</span>
             </button>
             <button
               onClick={() => setMobileTab('book')}
-              className={`mob-tab ${mobileTab === 'book' ? 'active' : ''}`}
+              className={`cb-mob-tab ${mobileTab === 'book' ? 'active' : ''}`}
             >
-              <BookOpen size={14} />
-              <span>Book</span>
+              <BookOpen size={16} />
+              <span>Order Book</span>
             </button>
             <button
               onClick={() => setMobileTab('trade')}
-              className={`mob-tab ${mobileTab === 'trade' ? 'active' : ''}`}
+              className={`cb-mob-tab ${mobileTab === 'trade' ? 'active' : ''}`}
             >
-              <Send size={14} />
+              <Send size={16} />
               <span>Trade</span>
             </button>
             <button
               onClick={() => setMobileTab('portfolio')}
-              className={`mob-tab ${mobileTab === 'portfolio' ? 'active' : ''}`}
+              className={`cb-mob-tab ${mobileTab === 'portfolio' ? 'active' : ''}`}
             >
-              <Layers size={14} />
+              <Layers size={16} />
               <span>Positions</span>
             </button>
           </div>
 
-          {/* 4-Column Professional Grid (Desktop) */}
-          <div className="pro-trading-grid-4col desktop-grid">
-            {/* Col 1: Left Market List Sidebar */}
-            <MarketSidebar
-              markets={DEFAULT_MARKETS}
-              selectedMarket={selectedMarket}
-              onSelectMarket={(m) => {
-                setSelectedMarket(m);
-                setSelectedPrice(null);
-              }}
-            />
+          {/* Desktop 3-Panel Focused Workspace */}
+          <div className="cb-workspace-grid desktop-only">
+            {/* Left Area (Chart + Orderbook Row) */}
+            <div className="cb-main-left-column">
+              <div className="cb-chart-wrapper">
+                <ChartPanel
+                  symbol={selectedMarket.symbol}
+                  currentPrice={selectedMarket.price}
+                />
+              </div>
 
-            {/* Col 2: TradingView Chart */}
-            <div className="pro-grid-chart-cell">
-              <ChartPanel
-                symbol={selectedMarket.symbol}
-                currentPrice={selectedMarket.price}
-              />
+              <div className="cb-orderbook-wrapper">
+                <OrderbookPanel
+                  symbol={selectedMarket.symbol}
+                  currentPrice={selectedMarket.price}
+                  onSelectPrice={handlePriceSelect}
+                />
+              </div>
             </div>
 
-            {/* Col 3: Level 2 Orderbook & Trades */}
-            <div className="pro-grid-book-cell">
-              <OrderbookPanel
-                symbol={selectedMarket.symbol}
-                currentPrice={selectedMarket.price}
-                onSelectPrice={handlePriceSelect}
-              />
-            </div>
-
-            {/* Col 4: Order Entry Panel */}
-            <div className="pro-grid-order-cell">
+            {/* Right Area (Order Entry Form) */}
+            <div className="cb-main-right-column">
               <OrderEntryPanel
                 market={selectedMarket}
                 selectedPrice={selectedPrice}
@@ -207,18 +179,8 @@ export function TradingWorkspace() {
             </div>
           </div>
 
-          {/* Mobile Single-Column Task View */}
-          <div className="mobile-task-wrapper">
-            {mobileTab === 'markets' && (
-              <MarketSidebar
-                markets={DEFAULT_MARKETS}
-                selectedMarket={selectedMarket}
-                onSelectMarket={(m) => {
-                  setSelectedMarket(m);
-                  setMobileTab('chart');
-                }}
-              />
-            )}
+          {/* Mobile View Content */}
+          <div className="cb-mobile-content-container">
             {mobileTab === 'chart' && (
               <ChartPanel
                 symbol={selectedMarket.symbol}
@@ -241,8 +203,8 @@ export function TradingWorkspace() {
             {mobileTab === 'portfolio' && <PortfolioPanel />}
           </div>
 
-          {/* Bottom Positions & Orders Dock (Desktop) */}
-          <div className="pro-bottom-dock-container desktop-grid">
+          {/* Bottom Dock: Positions & Orders Table (Desktop) */}
+          <div className="cb-bottom-dock desktop-only">
             <PortfolioPanel />
           </div>
         </main>
@@ -273,26 +235,24 @@ export function TradingWorkspace() {
         initialProduct={onboardingProductKey}
       />
 
-      {/* GlobalHive Style Professional Status Footer */}
-      <footer className="pro-status-footer">
-        <div className="footer-status-left">
-          <span className="operational-pill">
-            <span className="pulse-green-dot" />
-            <span>Operational</span>
+      {/* Coinbase Style Clean Footer */}
+      <footer className="cb-footer">
+        <div className="cb-footer-left">
+          <span className="cb-status-pill">
+            <span className="cb-dot-green" />
+            <span>All Systems Operational</span>
           </span>
-          <span className="footer-separator">|</span>
-          <span className="footer-link-text">Join our community</span>
-          <span className="footer-separator">|</span>
-          <span className="footer-link-text">Charts powered by <b>TradingView</b></span>
+          <span className="cb-foot-divider">•</span>
+          <span>Charts powered by <b>TradingView</b></span>
         </div>
 
-        <div className="footer-status-right">
-          <span className="latency-indicator">
+        <div className="cb-footer-right">
+          <span className="cb-latency font-mono">
             <Wifi size={12} className="text-green" />
-            <span>18ms</span>
+            <span>16ms</span>
           </span>
-          <span className="footer-separator">|</span>
-          <span>Powered by <b>Orderly</b></span>
+          <span className="cb-foot-divider">•</span>
+          <span>Powered by <b>Orderly Network</b></span>
         </div>
       </footer>
     </div>

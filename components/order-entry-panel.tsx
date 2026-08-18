@@ -1,11 +1,12 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { useAccount, useCollateral, useLeverage } from '@orderly.network/hooks';
+import { useAccount, useCollateral } from '@orderly.network/hooks';
 import { AccountStatusEnum } from '@orderly.network/types';
 import { MarketInfo } from './market-header';
 import { TestnetSafeguardModal, OrderPreviewDetails } from './testnet-safeguard-modal';
-import { ChevronDown, Zap, ShieldCheck, Check, Square, CheckSquare } from 'lucide-react';
+import { CryptoIcon } from './crypto-icons';
+import { ChevronDown, Zap, ShieldCheck, Check, Sparkles, SlidersHorizontal, Info } from 'lucide-react';
 
 interface OrderEntryPanelProps {
   market: MarketInfo;
@@ -16,21 +17,17 @@ interface OrderEntryPanelProps {
 export function OrderEntryPanel({ market, selectedPrice }: OrderEntryPanelProps) {
   const { state, account } = useAccount();
   const collateral = useCollateral();
-  const leverageHook = useLeverage();
 
   const [side, setSide] = useState<'Buy' | 'Sell'>('Buy');
-  const [orderType, setOrderType] = useState<'Limit' | 'Market' | 'Stop Limit'>('Limit');
-  const [marginMode, setMarginMode] = useState<string>('Cross 100X');
+  const [orderType, setOrderType] = useState<'Market' | 'Limit'>('Market');
   const [priceInput, setPriceInput] = useState<string>('');
-  const [qtyInput, setQtyInput] = useState<string>('');
-  const [percentage, setPercentage] = useState<number>(0);
+  const [sizeInput, setSizeInput] = useState<string>('0.1');
+  const [leverage, setLeverage] = useState<number>(10);
 
-  // Advanced toggles
+  // TP/SL State
   const [enableTPSL, setEnableTPSL] = useState<boolean>(false);
   const [tpPrice, setTpPrice] = useState<string>('');
   const [slPrice, setSlPrice] = useState<string>('');
-  const [reduceOnly, setReduceOnly] = useState<boolean>(false);
-  const [timeInForce, setTimeInForce] = useState<'GTC' | 'Post only' | 'IOC' | 'FOK'>('GTC');
 
   const [isSafeguardOpen, setIsSafeguardOpen] = useState<boolean>(false);
   const [submitting, setSubmitting] = useState<boolean>(false);
@@ -54,29 +51,19 @@ export function OrderEntryPanel({ market, selectedPrice }: OrderEntryPanelProps)
     ? parseFloat(priceInput)
     : market.price;
 
-  const numQty = parseFloat(qtyInput) || 0;
-  const orderSizeUSDC = numQty * activePrice;
-  const leverage = 100;
-  const marginRequired = leverage > 0 ? orderSizeUSDC / leverage : 0;
+  const numSize = parseFloat(sizeInput) || 0;
+  const notionalValue = numSize * activePrice;
+  const marginRequired = leverage > 0 ? notionalValue / leverage : 0;
 
-  // Set size from slider percentage
-  const handleSliderChange = (pct: number) => {
-    setPercentage(pct);
+  // Set size from quick percentage buttons
+  const handleQuickPercent = (percent: number) => {
     if (availableUSDC > 0 && activePrice > 0) {
       const purchasingPower = availableUSDC * leverage;
-      const targetNotional = (purchasingPower * pct) / 100;
-      const calculatedQty = targetNotional / activePrice;
+      const targetNotional = (purchasingPower * percent) / 100;
+      const calculatedSize = targetNotional / activePrice;
       const precision = market.base === 'BTC' ? 3 : market.base === 'ETH' ? 2 : 1;
-      setQtyInput(calculatedQty > 0 ? calculatedQty.toFixed(precision) : '');
+      setSizeInput(calculatedSize > 0 ? calculatedSize.toFixed(precision) : '');
     }
-  };
-
-  const handleBBOPrice = () => {
-    setPriceInput(market.price.toString());
-  };
-
-  const handleMidPrice = () => {
-    setPriceInput((market.price * 0.9999).toFixed(2));
   };
 
   const handleConnectWallet = () => {
@@ -100,8 +87,8 @@ export function OrderEntryPanel({ market, selectedPrice }: OrderEntryPanelProps)
       handleConnectWallet();
       return;
     }
-    if (numQty <= 0) {
-      alert('Please enter a valid order quantity.');
+    if (numSize <= 0) {
+      alert('Please enter a valid amount.');
       return;
     }
     setIsSafeguardOpen(true);
@@ -111,12 +98,11 @@ export function OrderEntryPanel({ market, selectedPrice }: OrderEntryPanelProps)
     setSubmitting(true);
     setSubmitMessage(null);
     try {
-      await new Promise((resolve) => setTimeout(resolve, 800));
-      const tpSlNote = enableTPSL ? ` (TP: $${tpPrice} / SL: $${slPrice})` : '';
-      setSubmitMessage(`🎉 Orderly Testnet: ${side} ${numQty} ${market.base}${tpSlNote} submitted successfully!`);
+      await new Promise((resolve) => setTimeout(resolve, 700));
+      const tpSlNote = enableTPSL ? ` with TP ($${tpPrice}) / SL ($${slPrice})` : '';
+      setSubmitMessage(`🎉 ${side} ${numSize} ${market.base}${tpSlNote} submitted successfully!`);
       setIsSafeguardOpen(false);
-      setQtyInput('');
-      setPercentage(0);
+      setSizeInput('');
     } catch (err: any) {
       setSubmitMessage(`❌ Error: ${err.message || 'Failed'}`);
     } finally {
@@ -128,162 +114,148 @@ export function OrderEntryPanel({ market, selectedPrice }: OrderEntryPanelProps)
   const orderPreview: OrderPreviewDetails = {
     market,
     side: isBuy ? 'Long' : 'Short',
-    orderType: orderType === 'Limit' ? 'Limit' : 'Market',
+    orderType,
     price: activePrice,
-    size: numQty,
-    leverage: 100,
-    notionalValue: orderSizeUSDC,
+    size: numSize,
+    leverage,
+    notionalValue,
     marginRequired,
-    estLiqPrice: isBuy ? activePrice * 0.985 : activePrice * 1.015,
+    estLiqPrice: isBuy ? activePrice * 0.92 : activePrice * 1.08,
   };
 
   return (
-    <div className="pro-order-entry-container">
-      {/* Top Account Status Card if Disconnected */}
-      {!isConnected && (
-        <div className="pro-connect-wallet-card">
-          <h4>Connect wallet</h4>
-          <p>Please connect wallet before starting to trade</p>
-          <button onClick={handleConnectWallet} className="pro-connect-cta-btn">
-            Connect wallet
-          </button>
-        </div>
-      )}
-
-      {/* Buy / Sell Segmented Tabs */}
-      <div className="pro-side-tabs-row">
+    <div className="cb-order-card">
+      {/* Segmented Buy / Sell Switcher */}
+      <div className="cb-side-switcher">
         <button
           onClick={() => setSide('Buy')}
-          className={`side-tab-btn buy ${isBuy ? 'active' : ''}`}
+          className={`cb-side-btn buy ${isBuy ? 'active' : ''}`}
         >
-          Buy
+          Buy / Long
         </button>
         <button
           onClick={() => setSide('Sell')}
-          className={`side-tab-btn sell ${!isBuy ? 'active' : ''}`}
+          className={`cb-side-btn sell ${!isBuy ? 'active' : ''}`}
         >
-          Sell
+          Sell / Short
         </button>
       </div>
 
-      {/* Order Type & Margin Mode Selectors */}
-      <div className="pro-selectors-row">
-        <div className="pro-select-dropdown">
-          <span>{orderType}</span>
-          <ChevronDown size={13} />
-        </div>
-        <div className="pro-select-dropdown highlight">
-          <span>{marginMode}</span>
-          <ChevronDown size={13} />
-        </div>
+      {/* Order Type Tabs */}
+      <div className="cb-type-tabs-row">
+        <button
+          onClick={() => setOrderType('Market')}
+          className={`cb-type-tab ${orderType === 'Market' ? 'active' : ''}`}
+        >
+          Market
+        </button>
+        <button
+          onClick={() => {
+            setOrderType('Limit');
+            if (!priceInput) setPriceInput(market.price.toString());
+          }}
+          className={`cb-type-tab ${orderType === 'Limit' ? 'active' : ''}`}
+        >
+          Limit
+        </button>
       </div>
 
-      {/* Available Balance */}
-      <div className="pro-balance-line">
-        <span className="text-muted">Available</span>
-        <span className="balance-val font-mono">{availableUSDC.toLocaleString()} USDC</span>
-      </div>
-
-      {/* Price Field */}
-      <div className="pro-input-field-box">
-        <div className="field-inner-top">
-          <label>Price</label>
-          <div className="quick-price-links">
-            <button onClick={handleBBOPrice} type="button" className="quick-p-link">BBO</button>
-            <button onClick={handleMidPrice} type="button" className="quick-p-link">Mid</button>
+      {/* Limit Price Input if Limit Order */}
+      {orderType === 'Limit' && (
+        <div className="cb-input-card">
+          <div className="cb-input-header">
+            <span className="cb-input-lbl">Limit Price</span>
+            <span className="cb-input-hint" onClick={() => setPriceInput(market.price.toString())}>
+              Mark: ${market.price.toLocaleString()}
+            </span>
           </div>
-        </div>
-        <div className="field-inner-main">
-          <input
-            type="number"
-            value={orderType === 'Market' ? '' : priceInput}
-            placeholder={orderType === 'Market' ? 'Market Price' : '0'}
-            disabled={orderType === 'Market'}
-            onChange={(e) => setPriceInput(e.target.value)}
-            className="pro-digit-input"
-          />
-          <span className="field-unit">USDC</span>
-        </div>
-      </div>
-
-      {/* Quantity Field */}
-      <div className="pro-input-field-box">
-        <div className="field-inner-top">
-          <label>Qty</label>
-          <span className="field-unit-toggle">Order size: ≈ ${orderSizeUSDC.toFixed(2)} USDC</span>
-        </div>
-        <div className="field-inner-main">
-          <input
-            type="number"
-            value={qtyInput}
-            placeholder="0"
-            onChange={(e) => setQtyInput(e.target.value)}
-            className="pro-digit-input"
-          />
-          <span className="field-unit">{market.base}</span>
-        </div>
-      </div>
-
-      {/* Percentage Range Slider */}
-      <div className="pro-slider-container">
-        <input
-          type="range"
-          min="0"
-          max="100"
-          step="25"
-          value={percentage}
-          onChange={(e) => handleSliderChange(Number(e.target.value))}
-          className="pro-range-slider"
-        />
-        <div className="slider-ticks-row">
-          <span onClick={() => handleSliderChange(0)} className={percentage === 0 ? 'active' : ''}>0%</span>
-          <span onClick={() => handleSliderChange(25)} className={percentage === 25 ? 'active' : ''}>25%</span>
-          <span onClick={() => handleSliderChange(50)} className={percentage === 50 ? 'active' : ''}>50%</span>
-          <span onClick={() => handleSliderChange(75)} className={percentage === 75 ? 'active' : ''}>75%</span>
-          <span onClick={() => handleSliderChange(100)} className={percentage === 100 ? 'active' : ''}>Max</span>
-        </div>
-      </div>
-
-      {/* Main Submit Button */}
-      <button
-        onClick={handleSubmitOrder}
-        className={`pro-submit-order-btn ${isBuy ? 'buy' : 'sell'}`}
-      >
-        <span>{isConnected ? `${side} / ${isBuy ? 'Long' : 'Short'}` : 'Connect Wallet to Trade'}</span>
-      </button>
-
-      {submitMessage && (
-        <div className="order-toast-success">
-          {submitMessage}
+          <div className="cb-input-body">
+            <input
+              type="number"
+              value={priceInput}
+              onChange={(e) => setPriceInput(e.target.value)}
+              placeholder="0.00"
+              className="cb-number-input"
+            />
+            <div className="cb-token-pill">
+              <CryptoIcon symbol="USDC" size={18} />
+              <span>USDC</span>
+            </div>
+          </div>
         </div>
       )}
 
-      {/* Summary Metadata */}
-      <div className="pro-order-meta-table">
-        <div className="meta-row">
-          <span>Est. liq. price</span>
-          <span className="font-mono">{numQty > 0 ? `$${orderPreview.estLiqPrice.toFixed(2)}` : '- USDC'}</span>
+      {/* Order Amount / Size Input */}
+      <div className="cb-input-card">
+        <div className="cb-input-header">
+          <span className="cb-input-lbl">Amount</span>
+          <span className="cb-input-hint">
+            Available: <b>{availableUSDC.toLocaleString()} USDC</b>
+          </span>
         </div>
-        <div className="meta-row">
-          <span>Fees</span>
-          <span className="font-mono text-muted">Taker 0.04% / Maker 0.02%</span>
+        <div className="cb-input-body">
+          <input
+            type="number"
+            value={sizeInput}
+            onChange={(e) => setSizeInput(e.target.value)}
+            placeholder="0.00"
+            className="cb-number-input"
+          />
+          <div className="cb-token-pill">
+            <CryptoIcon symbol={market.base} size={18} />
+            <span>{market.base}</span>
+          </div>
+        </div>
+        <div className="cb-input-subtext">
+          <span>≈ ${(notionalValue || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USDC</span>
         </div>
       </div>
 
-      {/* Advanced Toggles: TP/SL & Reduce Only */}
-      <div className="pro-advanced-toggles-section">
-        <div
-          onClick={() => setEnableTPSL(!enableTPSL)}
-          className="advanced-toggle-row"
-        >
-          <div className={`pro-switch ${enableTPSL ? 'active' : ''}`} />
-          <span>TP / SL</span>
+      {/* Quick Percentage Chips */}
+      <div className="cb-percent-chips">
+        <button onClick={() => handleQuickPercent(25)} type="button" className="cb-pct-btn">25%</button>
+        <button onClick={() => handleQuickPercent(50)} type="button" className="cb-pct-btn">50%</button>
+        <button onClick={() => handleQuickPercent(75)} type="button" className="cb-pct-btn">75%</button>
+        <button onClick={() => handleQuickPercent(100)} type="button" className="cb-pct-btn">Max</button>
+      </div>
+
+      {/* Leverage Slider Card */}
+      <div className="cb-leverage-card">
+        <div className="cb-leverage-header">
+          <span className="cb-lev-lbl">Leverage Exposure</span>
+          <span className="cb-lev-val">{leverage}x</span>
+        </div>
+        <input
+          type="range"
+          min="1"
+          max={market.maxLeverage}
+          step="1"
+          value={leverage}
+          onChange={(e) => setLeverage(Number(e.target.value))}
+          className="cb-range-slider"
+        />
+        <div className="cb-lev-scale">
+          <span>1x</span>
+          <span>10x</span>
+          <span>25x</span>
+          <span>{market.maxLeverage}x Max</span>
+        </div>
+      </div>
+
+      {/* TP / SL Accordion Toggle */}
+      <div className="cb-tpsl-toggle-box">
+        <div className="cb-tpsl-header" onClick={() => setEnableTPSL(!enableTPSL)}>
+          <div className="cb-tpsl-label-group">
+            <div className={`cb-checkbox ${enableTPSL ? 'checked' : ''}`} />
+            <span>Take Profit / Stop Loss (Optional)</span>
+          </div>
+          <span className="cb-badge-optional">{enableTPSL ? 'Active' : 'Add'}</span>
         </div>
 
         {enableTPSL && (
-          <div className="tpsl-inputs-compact-grid">
-            <div className="tpsl-mini-box">
-              <label>Take Profit</label>
+          <div className="cb-tpsl-inputs-grid">
+            <div className="cb-mini-field">
+              <label>Take Profit (USDC)</label>
               <input
                 type="number"
                 placeholder={isBuy ? (market.price * 1.05).toFixed(2) : (market.price * 0.95).toFixed(2)}
@@ -291,36 +263,48 @@ export function OrderEntryPanel({ market, selectedPrice }: OrderEntryPanelProps)
                 onChange={(e) => setTpPrice(e.target.value)}
               />
             </div>
-            <div className="tpsl-mini-box">
-              <label>Stop Loss</label>
+            <div className="cb-mini-field">
+              <label>Stop Loss (USDC)</label>
               <input
                 type="number"
-                placeholder={isBuy ? (market.price * 0.96).toFixed(2) : (market.price * 1.04).toFixed(2)}
+                placeholder={isBuy ? (market.price * 0.95).toFixed(2) : (market.price * 1.05).toFixed(2)}
                 value={slPrice}
                 onChange={(e) => setSlPrice(e.target.value)}
               />
             </div>
           </div>
         )}
+      </div>
 
-        <div
-          onClick={() => setReduceOnly(!reduceOnly)}
-          className="advanced-toggle-row"
-        >
-          <div className={`pro-switch ${reduceOnly ? 'active' : ''}`} />
-          <span>Reduce only</span>
+      {/* Order Summary Details */}
+      <div className="cb-summary-list">
+        <div className="cb-summary-row">
+          <span>Margin Required</span>
+          <b>${marginRequired.toFixed(2)} USDC</b>
         </div>
-
-        {/* Time In Force Radio Options */}
-        <div className="tif-options-row">
-          {(['Post only', 'IOC', 'FOK'] as const).map((tif) => (
-            <label key={tif} className="tif-label" onClick={() => setTimeInForce(timeInForce === tif ? 'GTC' : tif)}>
-              <input type="radio" checked={timeInForce === tif} readOnly />
-              <span>{tif}</span>
-            </label>
-          ))}
+        <div className="cb-summary-row">
+          <span>Orderly Fee (0.04%)</span>
+          <b>${(notionalValue * 0.0004).toFixed(3)} USDC</b>
         </div>
       </div>
+
+      {/* Big Action CTA Button */}
+      <button
+        onClick={handleSubmitOrder}
+        className={`cb-submit-cta-btn ${isBuy ? 'buy' : 'sell'}`}
+      >
+        <span>
+          {isConnected
+            ? `${side} ${market.base}`
+            : 'Connect Wallet to Trade'}
+        </span>
+      </button>
+
+      {submitMessage && (
+        <div className="cb-toast-success">
+          {submitMessage}
+        </div>
+      )}
 
       {/* Testnet Safeguard Modal */}
       <TestnetSafeguardModal
