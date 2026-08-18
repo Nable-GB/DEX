@@ -25,7 +25,7 @@ describe('Verichain B2B SaaS Storefront', () => {
     expect(screen.getByText(/Institutional API Gateway/i)).toBeInTheDocument();
 
     // Click on Pricing tab
-    const pricingNavBtn = screen.getByRole('button', { name: /^Pricing & Rev-Share$/i });
+    const pricingNavBtn = screen.getByRole('button', { name: /^Pricing & SaaS$/i });
     fireEvent.click(pricingNavBtn);
 
     expect(screen.getByText(/Starter Tier/i)).toBeInTheDocument();
@@ -50,7 +50,7 @@ describe('Verichain B2B SaaS Storefront', () => {
     renderWorkspace();
 
     // Go to Pricing
-    fireEvent.click(screen.getByRole('button', { name: /^Pricing & Rev-Share$/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Pricing & SaaS$/i }));
 
     expect(screen.getByText(/PROJECTED MONTHLY REVENUE SHARE/i)).toBeInTheDocument();
 
@@ -63,9 +63,9 @@ describe('Verichain B2B SaaS Storefront', () => {
   it('opens and completes the Smart SaaS Onboarding Modal with Sandbox API key', () => {
     renderWorkspace();
 
-    // Click Book Demo button in header
-    const bookDemoBtn = screen.getByRole('button', { name: /Book Demo/i });
-    fireEvent.click(bookDemoBtn);
+    // Click SaaS Solutions button in header
+    const solutionsBtn = screen.getByRole('button', { name: /SaaS Solutions/i });
+    fireEvent.click(solutionsBtn);
 
     expect(screen.getByText(/Get Started with Verichain B2B/i)).toBeInTheDocument();
 

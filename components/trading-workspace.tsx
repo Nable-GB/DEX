@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { WalletConnectButton } from './wallet-connect-button';
 import { MarketHeader, DEFAULT_MARKETS, MarketInfo } from './market-header';
+import { MarketSidebar } from './market-sidebar';
 import { ChartPanel } from './chart-panel';
 import { OrderbookPanel } from './orderbook-panel';
 import { OrderEntryPanel } from './order-entry-panel';
@@ -10,11 +11,11 @@ import { PortfolioPanel } from './portfolio-panel';
 import { SaasProductsView } from './saas-products-view';
 import { SaasPricingView } from './saas-pricing-view';
 import { SaasOnboardingModal } from './saas-onboarding-modal';
-import { BarChart2, BookOpen, Layers, Send, Sparkles, Building, DollarSign } from 'lucide-react';
+import { BarChart2, BookOpen, Layers, Send, Sparkles, Activity, ShieldCheck, Globe, Wifi } from 'lucide-react';
 import { VerichainLogo } from './verichain-logo';
 
-export type MainNavView = 'trade' | 'products' | 'pricing';
-type MobileViewTab = 'chart' | 'book' | 'trade' | 'portfolio';
+export type MainNavView = 'trade' | 'portfolio' | 'markets' | 'products' | 'pricing';
+type MobileViewTab = 'chart' | 'book' | 'trade' | 'portfolio' | 'markets';
 
 export function TradingWorkspace() {
   const [activeView, setActiveView] = useState<MainNavView>('trade');
@@ -34,6 +35,7 @@ export function TradingWorkspace() {
         if (hash === 'products') setActiveView('products');
         else if (hash === 'pricing') setActiveView('pricing');
         else if (hash === 'trade') setActiveView('trade');
+        else if (hash === 'portfolio') setActiveView('trade');
       };
       handleHashChange();
       window.addEventListener('hashchange', handleHashChange);
@@ -54,156 +56,196 @@ export function TradingWorkspace() {
   };
 
   return (
-    <main className="trading-app-layout">
+    <div className="pro-terminal-root">
       {/* Top Testnet Safeguard Banner */}
-      <div className="testnet-safeguard-banner" role="banner">
-        <span className="pulsing-dot" />
-        <span>TESTNET · ARBITRUM SEPOLIA (CHAIN ID 421614) · NO REAL FUNDS AT RISK</span>
+      <div className="pro-safeguard-banner" role="banner">
+        <span className="pro-live-dot" />
+        <span>ORDERLY TESTNET · ARBITRUM SEPOLIA (CHAIN ID 421614) · ZERO REAL FUNDS AT RISK</span>
       </div>
 
-      {/* Main Header with Unified SaaS & Trade Navigation */}
-      <header className="app-header">
-        <div className="brand-logo" onClick={() => setActiveView('trade')} style={{ cursor: 'pointer' }}>
-          <VerichainLogo size={32} />
-          <span className="badge-demo">DEMO BROKER</span>
+      {/* Main Top Header */}
+      <header className="pro-top-navbar">
+        <div className="navbar-left">
+          <div className="brand-logo-wrap" onClick={() => setActiveView('trade')} style={{ cursor: 'pointer' }}>
+            <VerichainLogo size={26} />
+          </div>
+
+          <nav className="pro-nav-links" aria-label="Main Navigation">
+            <button
+              onClick={() => { setActiveView('trade'); window.location.hash = 'trade'; }}
+              className={`pro-nav-link ${activeView === 'trade' ? 'active' : ''}`}
+            >
+              Trade
+            </button>
+            <button
+              onClick={() => { setActiveView('trade'); window.location.hash = 'trade'; }}
+              className="pro-nav-link"
+            >
+              Portfolio
+            </button>
+            <button
+              onClick={() => { setActiveView('products'); window.location.hash = 'products'; }}
+              className={`pro-nav-link ${activeView === 'products' ? 'active' : ''}`}
+            >
+              Products
+            </button>
+            <button
+              onClick={() => { setActiveView('pricing'); window.location.hash = 'pricing'; }}
+              className={`pro-nav-link ${activeView === 'pricing' ? 'active' : ''}`}
+            >
+              Pricing & SaaS
+            </button>
+          </nav>
         </div>
 
-        <nav className="desktop-nav" aria-label="Main Navigation">
-          <button
-            onClick={() => {
-              setActiveView('trade');
-              window.location.hash = 'trade';
-            }}
-            className={`nav-item ${activeView === 'trade' ? 'active' : ''}`}
-          >
-            Trade
-          </button>
-          <button
-            onClick={() => {
-              setActiveView('products');
-              window.location.hash = 'products';
-            }}
-            className={`nav-item ${activeView === 'products' ? 'active' : ''}`}
-          >
-            Products
-          </button>
-          <button
-            onClick={() => {
-              setActiveView('pricing');
-              window.location.hash = 'pricing';
-            }}
-            className={`nav-item ${activeView === 'pricing' ? 'active' : ''}`}
-          >
-            Pricing & Rev-Share
-          </button>
-        </nav>
+        <div className="navbar-right">
+          <div className="account-equity-badge">
+            <span className="equity-label">Total value</span>
+            <span className="equity-value font-mono">-- USDC</span>
+          </div>
 
-        <div className="header-actions">
           <button
             onClick={() => handleOpenOnboarding('whitelabel-dex')}
-            className="book-demo-btn"
+            className="pro-book-demo-btn"
             title="Book a B2B SaaS Demo"
           >
-            <Sparkles size={14} className="text-cyan" />
-            <span>Book Demo</span>
+            <Sparkles size={13} className="text-cyan" />
+            <span>SaaS Solutions</span>
           </button>
+
           <WalletConnectButton />
         </div>
       </header>
 
-      {/* VIEW: TRADE TERMINAL */}
+      {/* VIEW: PRO TRADING TERMINAL */}
       {activeView === 'trade' && (
-        <>
-          {/* Market Selector & Live Ticker Header */}
+        <main className="pro-terminal-main">
+          {/* Institutional Stats Subheader Bar */}
           <MarketHeader
             selectedMarket={selectedMarket}
             onSelectMarket={(m) => {
               setSelectedMarket(m);
               setSelectedPrice(null);
             }}
+            markets={DEFAULT_MARKETS}
           />
 
-          {/* Mobile Task-Focused Tab Switcher */}
-          <div className="mobile-task-tabs">
+          {/* Mobile Task Switcher */}
+          <div className="mobile-pro-tabs">
+            <button
+              onClick={() => setMobileTab('markets')}
+              className={`mob-tab ${mobileTab === 'markets' ? 'active' : ''}`}
+            >
+              <Activity size={14} />
+              <span>Markets</span>
+            </button>
             <button
               onClick={() => setMobileTab('chart')}
-              className={`mobile-tab-btn ${mobileTab === 'chart' ? 'active' : ''}`}
+              className={`mob-tab ${mobileTab === 'chart' ? 'active' : ''}`}
             >
-              <BarChart2 size={16} />
+              <BarChart2 size={14} />
               <span>Chart</span>
             </button>
             <button
               onClick={() => setMobileTab('book')}
-              className={`mobile-tab-btn ${mobileTab === 'book' ? 'active' : ''}`}
+              className={`mob-tab ${mobileTab === 'book' ? 'active' : ''}`}
             >
-              <BookOpen size={16} />
-              <span>Order Book</span>
+              <BookOpen size={14} />
+              <span>Book</span>
             </button>
             <button
               onClick={() => setMobileTab('trade')}
-              className={`mobile-tab-btn ${mobileTab === 'trade' ? 'active' : ''}`}
+              className={`mob-tab ${mobileTab === 'trade' ? 'active' : ''}`}
             >
-              <Send size={16} />
+              <Send size={14} />
               <span>Trade</span>
             </button>
             <button
               onClick={() => setMobileTab('portfolio')}
-              className={`mobile-tab-btn ${mobileTab === 'portfolio' ? 'active' : ''}`}
+              className={`mob-tab ${mobileTab === 'portfolio' ? 'active' : ''}`}
             >
-              <Layers size={16} />
+              <Layers size={14} />
               <span>Positions</span>
             </button>
           </div>
 
-          {/* Main Trading Area */}
-          <div className="workspace-main-area">
-            {/* Desktop 3-Column Grid */}
-            <div className="trading-grid desktop-only-grid">
+          {/* 4-Column Professional Grid (Desktop) */}
+          <div className="pro-trading-grid-4col desktop-grid">
+            {/* Col 1: Left Market List Sidebar */}
+            <MarketSidebar
+              markets={DEFAULT_MARKETS}
+              selectedMarket={selectedMarket}
+              onSelectMarket={(m) => {
+                setSelectedMarket(m);
+                setSelectedPrice(null);
+              }}
+            />
+
+            {/* Col 2: TradingView Chart */}
+            <div className="pro-grid-chart-cell">
               <ChartPanel
                 symbol={selectedMarket.symbol}
                 currentPrice={selectedMarket.price}
               />
+            </div>
+
+            {/* Col 3: Level 2 Orderbook & Trades */}
+            <div className="pro-grid-book-cell">
               <OrderbookPanel
                 symbol={selectedMarket.symbol}
                 currentPrice={selectedMarket.price}
                 onSelectPrice={handlePriceSelect}
               />
+            </div>
+
+            {/* Col 4: Order Entry Panel */}
+            <div className="pro-grid-order-cell">
               <OrderEntryPanel
                 market={selectedMarket}
                 selectedPrice={selectedPrice}
               />
             </div>
-
-            {/* Mobile Task Views */}
-            <div className="mobile-task-view">
-              {mobileTab === 'chart' && (
-                <ChartPanel
-                  symbol={selectedMarket.symbol}
-                  currentPrice={selectedMarket.price}
-                />
-              )}
-              {mobileTab === 'book' && (
-                <OrderbookPanel
-                  symbol={selectedMarket.symbol}
-                  currentPrice={selectedMarket.price}
-                  onSelectPrice={handlePriceSelect}
-                />
-              )}
-              {mobileTab === 'trade' && (
-                <OrderEntryPanel
-                  market={selectedMarket}
-                  selectedPrice={selectedPrice}
-                />
-              )}
-              {mobileTab === 'portfolio' && <PortfolioPanel />}
-            </div>
-
-            {/* Bottom Portfolio Dock */}
-            <div className="desktop-only-grid">
-              <PortfolioPanel />
-            </div>
           </div>
-        </>
+
+          {/* Mobile Single-Column Task View */}
+          <div className="mobile-task-wrapper">
+            {mobileTab === 'markets' && (
+              <MarketSidebar
+                markets={DEFAULT_MARKETS}
+                selectedMarket={selectedMarket}
+                onSelectMarket={(m) => {
+                  setSelectedMarket(m);
+                  setMobileTab('chart');
+                }}
+              />
+            )}
+            {mobileTab === 'chart' && (
+              <ChartPanel
+                symbol={selectedMarket.symbol}
+                currentPrice={selectedMarket.price}
+              />
+            )}
+            {mobileTab === 'book' && (
+              <OrderbookPanel
+                symbol={selectedMarket.symbol}
+                currentPrice={selectedMarket.price}
+                onSelectPrice={handlePriceSelect}
+              />
+            )}
+            {mobileTab === 'trade' && (
+              <OrderEntryPanel
+                market={selectedMarket}
+                selectedPrice={selectedPrice}
+              />
+            )}
+            {mobileTab === 'portfolio' && <PortfolioPanel />}
+          </div>
+
+          {/* Bottom Positions & Orders Dock (Desktop) */}
+          <div className="pro-bottom-dock-container desktop-grid">
+            <PortfolioPanel />
+          </div>
+        </main>
       )}
 
       {/* VIEW: PRODUCTS CATALOG */}
@@ -231,23 +273,28 @@ export function TradingWorkspace() {
         initialProduct={onboardingProductKey}
       />
 
-      {/* App Footer */}
-      <footer className="app-footer">
-        <div className="footer-left">
-          <span>Verichain Protocol · Powered by <b>Orderly Network</b></span>
+      {/* GlobalHive Style Professional Status Footer */}
+      <footer className="pro-status-footer">
+        <div className="footer-status-left">
+          <span className="operational-pill">
+            <span className="pulse-green-dot" />
+            <span>Operational</span>
+          </span>
+          <span className="footer-separator">|</span>
+          <span className="footer-link-text">Join our community</span>
+          <span className="footer-separator">|</span>
+          <span className="footer-link-text">Charts powered by <b>TradingView</b></span>
         </div>
-        <div className="footer-right">
-          <button onClick={() => handleOpenOnboarding('whitelabel-dex')} className="footer-link-btn">
-            SaaS Solutions
-          </button>
-          <span>·</span>
-          <button onClick={() => { setActiveView('pricing'); window.location.hash = 'pricing'; }} className="footer-link-btn">
-            Pricing
-          </button>
-          <span>·</span>
-          <span>Self-Custodial & Non-Custodial</span>
+
+        <div className="footer-status-right">
+          <span className="latency-indicator">
+            <Wifi size={12} className="text-green" />
+            <span>18ms</span>
+          </span>
+          <span className="footer-separator">|</span>
+          <span>Powered by <b>Orderly</b></span>
         </div>
       </footer>
-    </main>
+    </div>
   );
 }

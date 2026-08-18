@@ -4,7 +4,6 @@ import { TradingWorkspace } from '@/components/trading-workspace';
 import { OrderlyConfigProvider } from '@orderly.network/hooks';
 import React from 'react';
 
-
 function renderWorkspace() {
   return render(
     <OrderlyConfigProvider brokerId="demo" brokerName="Verichain" networkId="testnet">
@@ -17,72 +16,59 @@ describe('Trading Workspace', () => {
   it('renders the testnet safeguard banner clearly', () => {
     renderWorkspace();
     expect(
-      screen.getByText(/TESTNET · ARBITRUM SEPOLIA/i)
+      screen.getByText(/ORDERLY TESTNET · ARBITRUM SEPOLIA/i)
     ).toBeInTheDocument();
   });
 
-  it('lets a Trader select a supported Perpetual Market', () => {
+  it('lets a Trader select a supported market from the sidebar', () => {
     renderWorkspace();
 
-    const solBtn = screen.getByRole('tab', { name: /SOL\/USDC/i });
-    fireEvent.click(solBtn);
+    const btcRows = screen.getAllByText('BTC');
+    expect(btcRows.length).toBeGreaterThan(0);
+    fireEvent.click(btcRows[0]);
 
-    expect(screen.getByRole('heading', { name: /SOL\/USDC/i })).toBeInTheDocument();
+    expect(screen.getAllByText(/BTC-PERP/i).length).toBeGreaterThan(0);
   });
 
-  it('allows toggling between Long and Short in order form', () => {
+  it('allows toggling between Buy and Sell in order form', () => {
     renderWorkspace();
 
-    const shortBtn = screen.getByRole('button', { name: /Short \/ Sell/i });
-    fireEvent.click(shortBtn);
+    const sellBtns = screen.getAllByRole('button', { name: /^Sell$/i });
+    expect(sellBtns.length).toBeGreaterThan(0);
+    fireEvent.click(sellBtns[0]);
 
-    expect(shortBtn).toHaveClass('active');
+    expect(sellBtns[0]).toHaveClass('active');
   });
 
-  it('allows switching order types between Market and Limit', () => {
+  it('renders TradingView Pro chart and orderbook headers', () => {
     renderWorkspace();
 
-    const limitBtn = screen.getByRole('button', { name: /Limit Order/i });
-    fireEvent.click(limitBtn);
-
-    expect(limitBtn).toHaveClass('active');
-    expect(screen.getByText(/Limit Price/i)).toBeInTheDocument();
-  });
-
-
-  it('adjusts leverage slider within market bounds', () => {
-    renderWorkspace();
-
-    const sliders = screen.getAllByRole('slider') as HTMLInputElement[];
-    fireEvent.change(sliders[0], { target: { value: '25' } });
-
-    expect(screen.getAllByText('25×').length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/TRADINGVIEW · LIVE/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/^Order book$/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/^Last trades$/i).length).toBeGreaterThan(0);
   });
 
   it('allows switching mobile view tabs', () => {
     const { container } = renderWorkspace();
 
-    const mobileTabs = container.querySelector('.mobile-task-tabs');
+    const mobileTabs = container.querySelector('.mobile-pro-tabs');
     expect(mobileTabs).toBeInTheDocument();
 
-    const bookTab = mobileTabs?.querySelector('button:nth-child(2)') as HTMLButtonElement;
+    const bookTab = mobileTabs?.querySelector('button:nth-child(3)') as HTMLButtonElement;
     fireEvent.click(bookTab);
     expect(bookTab).toHaveClass('active');
 
-    const tradeTab = mobileTabs?.querySelector('button:nth-child(3)') as HTMLButtonElement;
+    const tradeTab = mobileTabs?.querySelector('button:nth-child(4)') as HTMLButtonElement;
     fireEvent.click(tradeTab);
     expect(tradeTab).toHaveClass('active');
   });
-
 
   it('switches portfolio tabs between Positions, Orders, and Collateral', () => {
     renderWorkspace();
 
     const assetsTabs = screen.getAllByRole('button', { name: /Margin & Collateral/i });
+    expect(assetsTabs.length).toBeGreaterThan(0);
     fireEvent.click(assetsTabs[0]);
     expect(assetsTabs[0]).toHaveClass('active');
   });
 });
-
-
-

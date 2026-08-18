@@ -5,7 +5,7 @@ import { useAccount, useCollateral, useLeverage } from '@orderly.network/hooks';
 import { AccountStatusEnum } from '@orderly.network/types';
 import { MarketInfo } from './market-header';
 import { TestnetSafeguardModal, OrderPreviewDetails } from './testnet-safeguard-modal';
-import { ShieldCheck, Zap, Info, ChevronDown, ChevronUp, CheckSquare, Square, Target, ShieldAlert } from 'lucide-react';
+import { ChevronDown, Zap, ShieldCheck, Check, Square, CheckSquare } from 'lucide-react';
 
 interface OrderEntryPanelProps {
   market: MarketInfo;
@@ -18,20 +18,29 @@ export function OrderEntryPanel({ market, selectedPrice }: OrderEntryPanelProps)
   const collateral = useCollateral();
   const leverageHook = useLeverage();
 
-  const [side, setSide] = useState<'Long' | 'Short'>('Long');
-  const [orderType, setOrderType] = useState<'Market' | 'Limit'>('Market');
+  const [side, setSide] = useState<'Buy' | 'Sell'>('Buy');
+  const [orderType, setOrderType] = useState<'Limit' | 'Market' | 'Stop Limit'>('Limit');
+  const [marginMode, setMarginMode] = useState<string>('Cross 100X');
   const [priceInput, setPriceInput] = useState<string>('');
-  const [sizeInput, setSizeInput] = useState<string>('0.05');
-  const [leverage, setLeverage] = useState<number>(5);
-  const [isSafeguardOpen, setIsSafeguardOpen] = useState<boolean>(false);
-  const [submitting, setSubmitting] = useState<boolean>(false);
-  const [submitMessage, setSubmitMessage] = useState<string | null>(null);
-  const [showDetails, setShowDetails] = useState<boolean>(true);
+  const [qtyInput, setQtyInput] = useState<string>('');
+  const [percentage, setPercentage] = useState<number>(0);
 
-  // TP / SL State
+  // Advanced toggles
   const [enableTPSL, setEnableTPSL] = useState<boolean>(false);
   const [tpPrice, setTpPrice] = useState<string>('');
   const [slPrice, setSlPrice] = useState<string>('');
+  const [reduceOnly, setReduceOnly] = useState<boolean>(false);
+  const [timeInForce, setTimeInForce] = useState<'GTC' | 'Post only' | 'IOC' | 'FOK'>('GTC');
+
+  const [isSafeguardOpen, setIsSafeguardOpen] = useState<boolean>(false);
+  const [submitting, setSubmitting] = useState<boolean>(false);
+  const [submitMessage, setSubmitMessage] = useState<string | null>(null);
+
+  const isConnected = state.status > AccountStatusEnum.NotConnected && !!state.address;
+  const isBuy = side === 'Buy';
+
+  // Available free collateral (USDC)
+  const availableUSDC = collateral?.freeCollateral ?? (isConnected ? 2500 : 0);
 
   // Sync selected price from order book if clicked
   useEffect(() => {
@@ -41,116 +50,75 @@ export function OrderEntryPanel({ market, selectedPrice }: OrderEntryPanelProps)
     }
   }, [selectedPrice]);
 
-  // Adjust max leverage if market limit is lower
-  useEffect(() => {
-    if (leverage > market.maxLeverage) {
-      setLeverage(market.maxLeverage);
-    }
-  }, [market, leverage]);
-
-  // Auto-fill suggested TP/SL when toggled
-  useEffect(() => {
-    if (enableTPSL && (!tpPrice || !slPrice)) {
-      const basePrice = market.price;
-      if (side === 'Long') {
-        if (!tpPrice) setTpPrice((basePrice * 1.05).toFixed(2));
-        if (!slPrice) setSlPrice((basePrice * 0.96).toFixed(2));
-      } else {
-        if (!tpPrice) setTpPrice((basePrice * 0.95).toFixed(2));
-        if (!slPrice) setSlPrice((basePrice * 1.04).toFixed(2));
-      }
-    }
-  }, [enableTPSL, side, market.price, tpPrice, slPrice]);
-
   const activePrice = orderType === 'Limit' && parseFloat(priceInput) > 0
     ? parseFloat(priceInput)
     : market.price;
 
-  const numSize = parseFloat(sizeInput) || 0;
-  const notionalValue = numSize * activePrice;
-  const marginRequired = leverage > 0 ? notionalValue / leverage : 0;
+  const numQty = parseFloat(qtyInput) || 0;
+  const orderSizeUSDC = numQty * activePrice;
+  const leverage = 100;
+  const marginRequired = leverage > 0 ? orderSizeUSDC / leverage : 0;
 
-  // Estimated Liquidation Price Calculation
-  const estLiqPrice = React.useMemo(() => {
-    if (numSize <= 0 || leverage <= 0 || activePrice <= 0) return 0;
-    const maintenanceMarginRatio = 0.05; // 5% MMR for testnet
-    if (side === 'Long') {
-      return activePrice * (1 - (1 / leverage) + maintenanceMarginRatio);
-    } else {
-      return activePrice * (1 + (1 / leverage) - maintenanceMarginRatio);
-    }
-  }, [side, activePrice, leverage, numSize]);
-
-  // TP/SL estimated gains and losses
-  const numTp = parseFloat(tpPrice) || 0;
-  const numSl = parseFloat(slPrice) || 0;
-  const estProfit = numTp > 0 && numSize > 0
-    ? side === 'Long'
-      ? (numTp - activePrice) * numSize
-      : (activePrice - numTp) * numSize
-    : 0;
-
-  const estLoss = numSl > 0 && numSize > 0
-    ? side === 'Long'
-      ? (activePrice - numSl) * numSize
-      : (numSl - activePrice) * numSize
-    : 0;
-
-  // Available free collateral (USDC)
-  const availableUSDC = collateral?.freeCollateral ?? 2500;
-
-  // Set size from quick percentage buttons
-  const handleQuickPercent = (percent: number) => {
+  // Set size from slider percentage
+  const handleSliderChange = (pct: number) => {
+    setPercentage(pct);
     if (availableUSDC > 0 && activePrice > 0) {
       const purchasingPower = availableUSDC * leverage;
-      const targetNotional = (purchasingPower * percent) / 100;
-      const calculatedSize = targetNotional / activePrice;
+      const targetNotional = (purchasingPower * pct) / 100;
+      const calculatedQty = targetNotional / activePrice;
       const precision = market.base === 'BTC' ? 3 : market.base === 'ETH' ? 2 : 1;
-      setSizeInput(calculatedSize.toFixed(precision));
+      setQtyInput(calculatedQty > 0 ? calculatedQty.toFixed(precision) : '');
     }
   };
 
-  const handleOpenSafeguard = () => {
-    if (state.status === AccountStatusEnum.NotConnected || !state.address) {
-      if (typeof window !== 'undefined' && (window as any).ethereum) {
-        (window as any).ethereum.request({ method: 'eth_requestAccounts' }).then((accs: string[]) => {
-          if (accs && accs[0]) {
-            account.setAddress(accs[0], {
-              provider: (window as any).ethereum,
-              chain: { id: 421614, namespace: 'evm' as any },
-              wallet: { name: 'EVM Wallet' },
-            });
-          }
-        });
-      } else {
-        alert('Please connect your EVM wallet first.');
-      }
+  const handleBBOPrice = () => {
+    setPriceInput(market.price.toString());
+  };
+
+  const handleMidPrice = () => {
+    setPriceInput((market.price * 0.9999).toFixed(2));
+  };
+
+  const handleConnectWallet = () => {
+    if (typeof window !== 'undefined' && (window as any).ethereum) {
+      (window as any).ethereum.request({ method: 'eth_requestAccounts' }).then((accs: string[]) => {
+        if (accs && accs[0]) {
+          account.setAddress(accs[0], {
+            provider: (window as any).ethereum,
+            chain: { id: 421614, namespace: 'evm' as any },
+            wallet: { name: 'EVM Wallet' },
+          });
+        }
+      });
+    } else {
+      alert('Please install MetaMask or an EVM wallet.');
+    }
+  };
+
+  const handleSubmitOrder = () => {
+    if (!isConnected) {
+      handleConnectWallet();
       return;
     }
-
-    if (numSize <= 0) {
-      alert('Please enter a valid order size.');
+    if (numQty <= 0) {
+      alert('Please enter a valid order quantity.');
       return;
     }
-
     setIsSafeguardOpen(true);
   };
 
   const handleConfirmOrder = async () => {
     setSubmitting(true);
     setSubmitMessage(null);
-
     try {
-      // Simulate Order submission via Orderly Network testnet
       await new Promise((resolve) => setTimeout(resolve, 800));
-
-      const tpSlNote = enableTPSL ? ` with TP ($${tpPrice}) / SL ($${slPrice})` : '';
-      setSubmitMessage(`🎉 Testnet ${side} order of ${numSize} ${market.base}${tpSlNote} submitted successfully!`);
+      const tpSlNote = enableTPSL ? ` (TP: $${tpPrice} / SL: $${slPrice})` : '';
+      setSubmitMessage(`🎉 Orderly Testnet: ${side} ${numQty} ${market.base}${tpSlNote} submitted successfully!`);
       setIsSafeguardOpen(false);
-      setSizeInput('');
+      setQtyInput('');
+      setPercentage(0);
     } catch (err: any) {
-      console.error('Order submission error:', err);
-      setSubmitMessage(`❌ Order failed: ${err.message || 'Unknown error'}`);
+      setSubmitMessage(`❌ Error: ${err.message || 'Failed'}`);
     } finally {
       setSubmitting(false);
       setTimeout(() => setSubmitMessage(null), 5000);
@@ -159,261 +127,207 @@ export function OrderEntryPanel({ market, selectedPrice }: OrderEntryPanelProps)
 
   const orderPreview: OrderPreviewDetails = {
     market,
-    side,
-    orderType,
+    side: isBuy ? 'Long' : 'Short',
+    orderType: orderType === 'Limit' ? 'Limit' : 'Market',
     price: activePrice,
-    size: numSize,
-    leverage,
-    notionalValue,
+    size: numQty,
+    leverage: 100,
+    notionalValue: orderSizeUSDC,
     marginRequired,
-    estLiqPrice,
+    estLiqPrice: isBuy ? activePrice * 0.985 : activePrice * 1.015,
   };
 
-  const isConnected = state.status > AccountStatusEnum.NotConnected && !!state.address;
-  const isLong = side === 'Long';
-
   return (
-    <div className="pancake-card order-card">
-      {/* PancakeSwap Style Long / Short Segmented Pill Switcher */}
-      <div className="pancake-side-switcher">
-        <button
-          onClick={() => setSide('Long')}
-          className={`pancake-side-btn long ${isLong ? 'active' : ''}`}
-        >
-          <span className="side-title">Long / Buy</span>
-        </button>
-        <button
-          onClick={() => setSide('Short')}
-          className={`pancake-side-btn short ${!isLong ? 'active' : ''}`}
-        >
-          <span className="side-title">Short / Sell</span>
-        </button>
-      </div>
-
-      {/* Market / Limit Switcher Pills */}
-      <div className="pancake-type-switcher">
-        <button
-          onClick={() => setOrderType('Market')}
-          className={`pancake-type-pill ${orderType === 'Market' ? 'active' : ''}`}
-        >
-          Market Order
-        </button>
-        <button
-          onClick={() => {
-            setOrderType('Limit');
-            if (!priceInput) setPriceInput(market.price.toString());
-          }}
-          className={`pancake-type-pill ${orderType === 'Limit' ? 'active' : ''}`}
-        >
-          Limit Order
-        </button>
-      </div>
-
-      {/* Limit Price Inset Input */}
-      {orderType === 'Limit' && (
-        <div className="pancake-input-card">
-          <div className="input-card-top">
-            <span className="input-card-lbl">Limit Price</span>
-            <span className="input-helper-link" onClick={() => setPriceInput(market.price.toString())}>
-              Mark: ${market.price.toLocaleString(undefined, { minimumFractionDigits: 2 })}
-            </span>
-          </div>
-          <div className="input-card-main">
-            <input
-              type="number"
-              placeholder={market.price.toString()}
-              value={priceInput}
-              onChange={(e) => setPriceInput(e.target.value)}
-              className="pancake-num-input"
-            />
-            <div className="input-token-badge">
-              <span>USDC</span>
-            </div>
-          </div>
+    <div className="pro-order-entry-container">
+      {/* Top Account Status Card if Disconnected */}
+      {!isConnected && (
+        <div className="pro-connect-wallet-card">
+          <h4>Connect wallet</h4>
+          <p>Please connect wallet before starting to trade</p>
+          <button onClick={handleConnectWallet} className="pro-connect-cta-btn">
+            Connect wallet
+          </button>
         </div>
       )}
 
-      {/* Order Size Inset Input Box */}
-      <div className="pancake-input-card">
-        <div className="input-card-top">
-          <span className="input-card-lbl">Order Size ({isLong ? 'Buy' : 'Sell'})</span>
-          <div className="balance-info">
-            <span>Free: <b>${availableUSDC.toLocaleString(undefined, { minimumFractionDigits: 2 })}</b></span>
-            <button type="button" onClick={() => handleQuickPercent(100)} className="max-chip-btn">MAX</button>
+      {/* Buy / Sell Segmented Tabs */}
+      <div className="pro-side-tabs-row">
+        <button
+          onClick={() => setSide('Buy')}
+          className={`side-tab-btn buy ${isBuy ? 'active' : ''}`}
+        >
+          Buy
+        </button>
+        <button
+          onClick={() => setSide('Sell')}
+          className={`side-tab-btn sell ${!isBuy ? 'active' : ''}`}
+        >
+          Sell
+        </button>
+      </div>
+
+      {/* Order Type & Margin Mode Selectors */}
+      <div className="pro-selectors-row">
+        <div className="pro-select-dropdown">
+          <span>{orderType}</span>
+          <ChevronDown size={13} />
+        </div>
+        <div className="pro-select-dropdown highlight">
+          <span>{marginMode}</span>
+          <ChevronDown size={13} />
+        </div>
+      </div>
+
+      {/* Available Balance */}
+      <div className="pro-balance-line">
+        <span className="text-muted">Available</span>
+        <span className="balance-val font-mono">{availableUSDC.toLocaleString()} USDC</span>
+      </div>
+
+      {/* Price Field */}
+      <div className="pro-input-field-box">
+        <div className="field-inner-top">
+          <label>Price</label>
+          <div className="quick-price-links">
+            <button onClick={handleBBOPrice} type="button" className="quick-p-link">BBO</button>
+            <button onClick={handleMidPrice} type="button" className="quick-p-link">Mid</button>
           </div>
         </div>
-        <div className="input-card-main">
+        <div className="field-inner-main">
           <input
             type="number"
-            step="0.01"
-            placeholder="0.00"
-            value={sizeInput}
-            onChange={(e) => setSizeInput(e.target.value)}
-            className="pancake-num-input"
+            value={orderType === 'Market' ? '' : priceInput}
+            placeholder={orderType === 'Market' ? 'Market Price' : '0'}
+            disabled={orderType === 'Market'}
+            onChange={(e) => setPriceInput(e.target.value)}
+            className="pro-digit-input"
           />
-          <div className="input-token-badge">
-            <div className={`token-mini-dot ${market.base.toLowerCase()}`} />
-            <span>{market.base}</span>
-          </div>
-        </div>
-        <div className="input-card-sub">
-          <span>~${notionalValue.toLocaleString(undefined, { minimumFractionDigits: 2 })} USD</span>
+          <span className="field-unit">USDC</span>
         </div>
       </div>
 
-      {/* Percentage Pill Chips */}
-      <div className="pancake-percent-chips">
-        {[25, 50, 75, 100].map((pct) => (
-          <button
-            key={pct}
-            type="button"
-            onClick={() => handleQuickPercent(pct)}
-            className="pancake-chip"
-          >
-            {pct === 100 ? 'Max' : `${pct}%`}
-          </button>
-        ))}
+      {/* Quantity Field */}
+      <div className="pro-input-field-box">
+        <div className="field-inner-top">
+          <label>Qty</label>
+          <span className="field-unit-toggle">Order size: ≈ ${orderSizeUSDC.toFixed(2)} USDC</span>
+        </div>
+        <div className="field-inner-main">
+          <input
+            type="number"
+            value={qtyInput}
+            placeholder="0"
+            onChange={(e) => setQtyInput(e.target.value)}
+            className="pro-digit-input"
+          />
+          <span className="field-unit">{market.base}</span>
+        </div>
       </div>
 
-      {/* Leverage Slider Card */}
-      <div className="pancake-leverage-box">
-        <div className="leverage-top">
-          <span className="leverage-lbl">
-            <Zap size={14} className="text-cyan" /> Leverage Exposure
-          </span>
-          <span className="leverage-badge">{leverage}×</span>
-        </div>
+      {/* Percentage Range Slider */}
+      <div className="pro-slider-container">
         <input
           type="range"
-          min="1"
-          max={market.maxLeverage}
-          step="1"
-          value={leverage}
-          onChange={(e) => setLeverage(Number(e.target.value))}
-          className="pancake-range-slider"
+          min="0"
+          max="100"
+          step="25"
+          value={percentage}
+          onChange={(e) => handleSliderChange(Number(e.target.value))}
+          className="pro-range-slider"
         />
-        <div className="leverage-steps">
-          <span>1×</span>
-          <span>{Math.floor(market.maxLeverage * 0.25)}×</span>
-          <span>{Math.floor(market.maxLeverage * 0.5)}×</span>
-          <span>{market.maxLeverage}×</span>
+        <div className="slider-ticks-row">
+          <span onClick={() => handleSliderChange(0)} className={percentage === 0 ? 'active' : ''}>0%</span>
+          <span onClick={() => handleSliderChange(25)} className={percentage === 25 ? 'active' : ''}>25%</span>
+          <span onClick={() => handleSliderChange(50)} className={percentage === 50 ? 'active' : ''}>50%</span>
+          <span onClick={() => handleSliderChange(75)} className={percentage === 75 ? 'active' : ''}>75%</span>
+          <span onClick={() => handleSliderChange(100)} className={percentage === 100 ? 'active' : ''}>Max</span>
         </div>
       </div>
 
-      {leverage >= 10 && (
-        <div className="pancake-alert-box warning">
-          <Info size={14} />
-          <span>High leverage exposure ($\ge 10\times$) increases liquidation risk.</span>
-        </div>
-      )}
-
-      {/* TP / SL Toggle & Inputs */}
-      <div className="pancake-tpsl-section">
-        <div className="tpsl-toggle-bar" onClick={() => setEnableTPSL(!enableTPSL)}>
-          <div className="tpsl-checkbox">
-            {enableTPSL ? <CheckSquare size={16} className="text-cyan" /> : <Square size={16} className="text-muted" />}
-            <span className="tpsl-label">Take Profit / Stop Loss (TP/SL)</span>
-          </div>
-          <span className="tpsl-badge">{enableTPSL ? 'Enabled' : 'Optional'}</span>
-        </div>
-
-        {enableTPSL && (
-          <div className="tpsl-inputs-grid">
-            <div className="tpsl-field">
-              <div className="tpsl-field-head">
-                <span className="text-green"><Target size={12} /> Take Profit Price</span>
-                {estProfit > 0 && <small className="text-green">+${estProfit.toFixed(2)}</small>}
-              </div>
-              <div className="tpsl-input-wrap">
-                <input
-                  type="number"
-                  placeholder="TP Price"
-                  value={tpPrice}
-                  onChange={(e) => setTpPrice(e.target.value)}
-                />
-                <span>USDC</span>
-              </div>
-            </div>
-
-            <div className="tpsl-field">
-              <div className="tpsl-field-head">
-                <span className="text-red"><ShieldAlert size={12} /> Stop Loss Price</span>
-                {estLoss > 0 && <small className="text-red">-${estLoss.toFixed(2)}</small>}
-              </div>
-              <div className="tpsl-input-wrap">
-                <input
-                  type="number"
-                  placeholder="SL Price"
-                  value={slPrice}
-                  onChange={(e) => setSlPrice(e.target.value)}
-                />
-                <span>USDC</span>
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* Summary Accordion Details */}
-      <div className="pancake-summary-box">
-        <div className="summary-toggle-row" onClick={() => setShowDetails(!showDetails)}>
-          <span className="summary-title">Order Breakdown</span>
-          <div className="toggle-meta">
-            <span>Margin: <b>${marginRequired.toFixed(2)}</b></span>
-            {showDetails ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-          </div>
-        </div>
-
-        {showDetails && (
-          <div className="summary-expanded-content">
-            <div className="pancake-detail-row">
-              <span>Position Notional</span>
-              <b>${notionalValue.toLocaleString(undefined, { minimumFractionDigits: 2 })} USDC</b>
-            </div>
-            <div className="pancake-detail-row">
-              <span>Initial Margin</span>
-              <b>${marginRequired.toLocaleString(undefined, { minimumFractionDigits: 2 })} USDC</b>
-            </div>
-            <div className="pancake-detail-row">
-              <span>Est. Liquidation Price</span>
-              <b className="text-yellow">
-                ${estLiqPrice > 0 ? estLiqPrice.toLocaleString(undefined, { minimumFractionDigits: 2 }) : '—'}
-              </b>
-            </div>
-            <div className="pancake-detail-row">
-              <span>Orderly Trading Fee (0.04%)</span>
-              <b>~${(notionalValue * 0.0004).toFixed(3)} USDC</b>
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* Big PancakeSwap Style CTA Button */}
+      {/* Main Submit Button */}
       <button
-        onClick={handleOpenSafeguard}
-        id="submit-order-btn"
-        className={`pancake-cta-btn ${isLong ? 'long' : 'short'}`}
+        onClick={handleSubmitOrder}
+        className={`pro-submit-order-btn ${isBuy ? 'buy' : 'sell'}`}
       >
-        <ShieldCheck size={18} />
-        <span>
-          {isConnected
-            ? `${side} ${market.base} (${leverage}×)`
-            : 'Connect Wallet to Trade'}
-        </span>
+        <span>{isConnected ? `${side} / ${isBuy ? 'Long' : 'Short'}` : 'Connect Wallet to Trade'}</span>
       </button>
 
       {submitMessage && (
-        <div className="pancake-toast-alert">
+        <div className="order-toast-success">
           {submitMessage}
         </div>
       )}
 
-      {/* Testnet Safeguard Modal Gate */}
+      {/* Summary Metadata */}
+      <div className="pro-order-meta-table">
+        <div className="meta-row">
+          <span>Est. liq. price</span>
+          <span className="font-mono">{numQty > 0 ? `$${orderPreview.estLiqPrice.toFixed(2)}` : '- USDC'}</span>
+        </div>
+        <div className="meta-row">
+          <span>Fees</span>
+          <span className="font-mono text-muted">Taker 0.04% / Maker 0.02%</span>
+        </div>
+      </div>
+
+      {/* Advanced Toggles: TP/SL & Reduce Only */}
+      <div className="pro-advanced-toggles-section">
+        <div
+          onClick={() => setEnableTPSL(!enableTPSL)}
+          className="advanced-toggle-row"
+        >
+          <div className={`pro-switch ${enableTPSL ? 'active' : ''}`} />
+          <span>TP / SL</span>
+        </div>
+
+        {enableTPSL && (
+          <div className="tpsl-inputs-compact-grid">
+            <div className="tpsl-mini-box">
+              <label>Take Profit</label>
+              <input
+                type="number"
+                placeholder={isBuy ? (market.price * 1.05).toFixed(2) : (market.price * 0.95).toFixed(2)}
+                value={tpPrice}
+                onChange={(e) => setTpPrice(e.target.value)}
+              />
+            </div>
+            <div className="tpsl-mini-box">
+              <label>Stop Loss</label>
+              <input
+                type="number"
+                placeholder={isBuy ? (market.price * 0.96).toFixed(2) : (market.price * 1.04).toFixed(2)}
+                value={slPrice}
+                onChange={(e) => setSlPrice(e.target.value)}
+              />
+            </div>
+          </div>
+        )}
+
+        <div
+          onClick={() => setReduceOnly(!reduceOnly)}
+          className="advanced-toggle-row"
+        >
+          <div className={`pro-switch ${reduceOnly ? 'active' : ''}`} />
+          <span>Reduce only</span>
+        </div>
+
+        {/* Time In Force Radio Options */}
+        <div className="tif-options-row">
+          {(['Post only', 'IOC', 'FOK'] as const).map((tif) => (
+            <label key={tif} className="tif-label" onClick={() => setTimeInForce(timeInForce === tif ? 'GTC' : tif)}>
+              <input type="radio" checked={timeInForce === tif} readOnly />
+              <span>{tif}</span>
+            </label>
+          ))}
+        </div>
+      </div>
+
+      {/* Testnet Safeguard Modal */}
       <TestnetSafeguardModal
         isOpen={isSafeguardOpen}
-        order={orderPreview}
-        onConfirm={handleConfirmOrder}
         onClose={() => setIsSafeguardOpen(false)}
+        onConfirm={handleConfirmOrder}
+        order={orderPreview}
         isSubmitting={submitting}
       />
     </div>
