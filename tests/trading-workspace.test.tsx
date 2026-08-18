@@ -60,16 +60,20 @@ describe('Trading Workspace', () => {
   });
 
   it('allows switching mobile view tabs', () => {
-    renderWorkspace();
+    const { container } = renderWorkspace();
 
-    const bookTab = screen.getByRole('button', { name: /^Order Book$/i });
+    const mobileTabs = container.querySelector('.mobile-task-tabs');
+    expect(mobileTabs).toBeInTheDocument();
+
+    const bookTab = mobileTabs?.querySelector('button:nth-child(2)') as HTMLButtonElement;
     fireEvent.click(bookTab);
     expect(bookTab).toHaveClass('active');
 
-    const tradeTab = screen.getByRole('button', { name: /^Trade$/i });
+    const tradeTab = mobileTabs?.querySelector('button:nth-child(3)') as HTMLButtonElement;
     fireEvent.click(tradeTab);
     expect(tradeTab).toHaveClass('active');
   });
+
 
   it('switches portfolio tabs between Positions, Orders, and Collateral', () => {
     renderWorkspace();
