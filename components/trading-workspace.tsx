@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { WalletConnectButton } from './wallet-connect-button';
 import { MarketHeader, DEFAULT_MARKETS, MarketInfo } from './market-header';
+import { MarketsSidebar } from './markets-sidebar';
 import { ChartPanel } from './chart-panel';
 import { OrderbookPanel } from './orderbook-panel';
 import { OrderEntryPanel } from './order-entry-panel';
@@ -11,12 +12,12 @@ import { SaasProductsView } from './saas-products-view';
 import { SaasPricingView } from './saas-pricing-view';
 import { SaasOnboardingModal } from './saas-onboarding-modal';
 import { CommandPalette } from './command-palette';
-import { BarChart2, BookOpen, Layers, Send, Sparkles, ShieldCheck, Wifi, Search, Command, Volume2, VolumeX } from 'lucide-react';
+import { BarChart2, BookOpen, Layers, Send, Sparkles, ShieldCheck, Wifi, Search, Command, Volume2, VolumeX, ListTree } from 'lucide-react';
 import { VerichainLogo } from './verichain-logo';
 import { sounds } from '@/lib/sound-effects';
 
 export type MainNavView = 'trade' | 'portfolio' | 'products' | 'pricing';
-type MobileViewTab = 'chart' | 'book' | 'trade' | 'portfolio';
+type MobileViewTab = 'markets' | 'chart' | 'book' | 'trade' | 'portfolio';
 
 export function TradingWorkspace() {
   const [activeView, setActiveView] = useState<MainNavView>('trade');
@@ -24,6 +25,7 @@ export function TradingWorkspace() {
   const [selectedPrice, setSelectedPrice] = useState<number | null>(null);
   const [mobileTab, setMobileTab] = useState<MobileViewTab>('chart');
   const [isMuted, setIsMuted] = useState<boolean>(false);
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(false);
 
   // Command Palette State
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState<boolean>(false);
@@ -86,6 +88,9 @@ export function TradingWorkspace() {
     sounds.playTab();
     setSelectedMarket(m);
     setSelectedPrice(null);
+    if (typeof window !== 'undefined' && window.innerWidth <= 900) {
+      setMobileTab('chart');
+    }
   };
 
   const handleNavigateView = (view: 'trade' | 'products' | 'pricing') => {
@@ -174,6 +179,13 @@ export function TradingWorkspace() {
           {/* Mobile Task Switcher */}
           <div className="cb-mobile-tabs">
             <button
+              onClick={() => setMobileTab('markets')}
+              className={`cb-mob-tab ${mobileTab === 'markets' ? 'active' : ''}`}
+            >
+              <ListTree size={16} />
+              <span>Markets</span>
+            </button>
+            <button
               onClick={() => setMobileTab('chart')}
               className={`cb-mob-tab ${mobileTab === 'chart' ? 'active' : ''}`}
             >
@@ -203,9 +215,20 @@ export function TradingWorkspace() {
             </button>
           </div>
 
-          {/* Desktop 3-Column Balanced Pro Terminal Layout */}
-          <div className="cb-workspace-grid desktop-only">
-            {/* Column 1: TradingView Chart */}
+          {/* Desktop Pro Terminal Layout: Markets Sidebar | Chart | Order Book | Order Entry */}
+          <div className={`cb-workspace-grid desktop-only ${isSidebarCollapsed ? 'sidebar-collapsed' : ''}`}>
+            {/* Column 1: Markets Sidebar Navigation Dock */}
+            <div className="cb-markets-sidebar-wrapper">
+              <MarketsSidebar
+                markets={DEFAULT_MARKETS}
+                selectedMarket={selectedMarket}
+                onSelectMarket={handleSelectMarket}
+                isCollapsed={isSidebarCollapsed}
+                onToggleCollapse={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
+              />
+            </div>
+
+            {/* Column 2: TradingView Chart */}
             <div className="cb-chart-wrapper">
               <ChartPanel
                 symbol={selectedMarket.symbol}
@@ -213,7 +236,7 @@ export function TradingWorkspace() {
               />
             </div>
 
-            {/* Column 2: Level 2 Order Book & Trades */}
+            {/* Column 3: Level 2 Order Book & Trades */}
             <div className="cb-orderbook-wrapper">
               <OrderbookPanel
                 symbol={selectedMarket.symbol}
@@ -222,7 +245,7 @@ export function TradingWorkspace() {
               />
             </div>
 
-            {/* Column 3: Order Entry Form */}
+            {/* Column 4: Order Entry Form */}
             <div className="cb-order-entry-wrapper">
               <OrderEntryPanel
                 market={selectedMarket}
@@ -233,6 +256,13 @@ export function TradingWorkspace() {
 
           {/* Mobile View Content */}
           <div className="cb-mobile-content-container">
+            {mobileTab === 'markets' && (
+              <MarketsSidebar
+                markets={DEFAULT_MARKETS}
+                selectedMarket={selectedMarket}
+                onSelectMarket={handleSelectMarket}
+              />
+            )}
             {mobileTab === 'chart' && (
               <ChartPanel
                 symbol={selectedMarket.symbol}
@@ -262,22 +292,26 @@ export function TradingWorkspace() {
         </main>
       )}
 
-      {/* VIEW: PRODUCTS CATALOG */}
+      {/* VIEW: B2B SAAS PRODUCTS STOREFRONT */}
       {activeView === 'products' && (
-        <SaasProductsView
-          onOpenOnboarding={handleOpenOnboarding}
-          onNavigateToPricing={() => handleNavigateView('pricing')}
-        />
+        <main className="cb-saas-main">
+          <SaasProductsView
+            onOpenOnboarding={handleOpenOnboarding}
+            onNavigateToPricing={() => handleNavigateView('pricing')}
+          />
+        </main>
       )}
 
-      {/* VIEW: PRICING & REVENUE SHARE CALCULATOR */}
+      {/* VIEW: B2B SAAS PRICING & REVENUE SHARE */}
       {activeView === 'pricing' && (
-        <SaasPricingView
-          onOpenOnboarding={handleOpenOnboarding}
-        />
+        <main className="cb-saas-main">
+          <SaasPricingView
+            onOpenOnboarding={handleOpenOnboarding}
+          />
+        </main>
       )}
 
-      {/* Global SaaS Onboarding Modal */}
+      {/* SaaS Onboarding & API Key Modal */}
       <SaasOnboardingModal
         isOpen={isOnboardingOpen}
         onClose={() => setIsOnboardingOpen(false)}

@@ -75,17 +75,27 @@ describe('Trading Workspace (Coinbase Design System & Pro Features)', () => {
     expect(screen.getByPlaceholderText(/Search 30\+ perpetual markets/i)).toBeInTheDocument();
   });
 
+  it('renders Markets Sidebar and filters by category', () => {
+    renderWorkspace();
+
+    expect(screen.getAllByText(/Markets/i).length).toBeGreaterThan(0);
+    const memePill = screen.getByRole('button', { name: /^Meme$/i });
+    fireEvent.click(memePill);
+    expect(memePill).toHaveClass('active');
+    expect(screen.getAllByText(/DOGE/i).length).toBeGreaterThan(0);
+  });
+
   it('allows switching mobile view tabs', () => {
     const { container } = renderWorkspace();
 
     const mobileTabs = container.querySelector('.cb-mobile-tabs');
     expect(mobileTabs).toBeInTheDocument();
 
-    const bookTab = mobileTabs?.querySelector('button:nth-child(2)') as HTMLButtonElement;
+    const bookTab = mobileTabs?.querySelector('button:nth-child(3)') as HTMLButtonElement;
     fireEvent.click(bookTab);
     expect(bookTab).toHaveClass('active');
 
-    const tradeTab = mobileTabs?.querySelector('button:nth-child(3)') as HTMLButtonElement;
+    const tradeTab = mobileTabs?.querySelector('button:nth-child(4)') as HTMLButtonElement;
     fireEvent.click(tradeTab);
     expect(tradeTab).toHaveClass('active');
   });
