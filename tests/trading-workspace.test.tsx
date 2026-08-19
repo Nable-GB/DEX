@@ -72,7 +72,7 @@ describe('Trading Workspace (Coinbase Design System & Pro Features)', () => {
     expect(searchBtns.length).toBeGreaterThan(0);
     fireEvent.click(searchBtns[0]);
 
-    expect(screen.getByPlaceholderText(/Search markets, pairs, or actions/i)).toBeInTheDocument();
+    expect(screen.getByPlaceholderText(/Search 30\+ perpetual markets/i)).toBeInTheDocument();
   });
 
   it('allows switching mobile view tabs', () => {

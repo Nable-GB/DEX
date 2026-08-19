@@ -498,49 +498,102 @@ body {
   color: var(--text-muted);
 }
 
-/* Dropdown Panel */
+/* Dropdown Panel with Search & Categories */
 .cb-dropdown-panel {
   position: absolute;
   top: calc(100% + 8px);
   left: 0;
-  width: 290px;
+  width: 350px;
   background: var(--bg-surface);
   border: 1px solid var(--border-card);
-  border-radius: 12px;
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.7);
-  z-index: 70;
+  border-radius: 14px;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.85);
+  z-index: 90;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
 
-.cb-dropdown-title {
+.cb-dropdown-search-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   padding: 10px 14px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-input);
+}
+
+.cb-drop-input {
+  background: none;
+  border: 0;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  outline: none;
+  width: 100%;
+}
+
+.cb-drop-cats-row {
+  display: flex;
+  gap: 4px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border-subtle);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.cb-drop-cats-row::-webkit-scrollbar {
+  display: none;
+}
+
+.cb-drop-cat-chip {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
   font-size: 11px;
   font-weight: 700;
-  color: var(--text-secondary);
-  border-bottom: 1px solid var(--border-subtle);
+  padding: 3px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.cb-drop-cat-chip:hover {
+  color: #fff;
+  border-color: var(--cb-blue);
+}
+
+.cb-drop-cat-chip.active {
+  background: var(--cb-blue);
+  color: #fff;
+  border-color: var(--cb-blue);
 }
 
 .cb-dropdown-list {
-  max-height: 320px;
+  max-height: 340px;
   overflow-y: auto;
+}
+
+.cb-drop-empty {
+  padding: 24px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 12px;
 }
 
 .cb-dropdown-item {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 10px 14px;
+  padding: 9px 14px;
   cursor: pointer;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.02);
   transition: background 0.1s ease;
 }
 
-.cb-dropdown-item:hover {
-  background: var(--bg-input);
-}
-
-.cb-dropdown-item.active {
-  background: rgba(0, 82, 255, 0.1);
+.cb-dropdown-item:hover, .cb-dropdown-item.selected {
+  background: rgba(0, 82, 255, 0.12);
 }
 
 .cb-item-left {
@@ -549,34 +602,53 @@ body {
   gap: 10px;
 }
 
-.cb-item-names {
+.cb-item-meta {
   display: flex;
   flex-direction: column;
+  gap: 2px;
 }
 
-.cb-item-names b {
+.cb-item-base {
   font-size: 13px;
+  font-weight: 800;
   color: #fff;
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
-.cb-item-names span {
+.cb-item-cat-badge {
+  font-size: 9px;
+  font-weight: 800;
+  background: rgba(0, 210, 255, 0.12);
+  color: #00d2ff;
+  padding: 1px 4px;
+  border-radius: 3px;
+}
+
+.cb-item-vol {
   font-size: 10px;
-  color: var(--text-secondary);
+  color: var(--text-muted);
+  font-family: monospace;
 }
 
 .cb-item-right {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
+  gap: 2px;
 }
 
-.cb-item-right b {
+.cb-item-price {
   font-size: 12px;
+  font-weight: 800;
   font-family: monospace;
+  color: #fff;
 }
 
-.cb-item-right span {
+.cb-item-chg {
   font-size: 10px;
+  font-weight: 700;
   font-family: monospace;
 }
 
@@ -796,6 +868,54 @@ body {
   gap: 12px;
   padding: 16px 20px;
   border-bottom: 1px solid var(--border-subtle);
+}
+
+.cb-cmd-cats-bar {
+  display: flex;
+  gap: 6px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-input);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.cb-cmd-cats-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.cb-cmd-cat-btn {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.cb-cmd-cat-btn:hover {
+  color: #fff;
+  border-color: var(--cb-blue);
+}
+
+.cb-cmd-cat-btn.active {
+  background: var(--cb-blue);
+  color: #fff;
+  border-color: var(--cb-blue);
+}
+
+.cb-cmd-tag {
+  font-size: 9px;
+  font-weight: 800;
+  background: rgba(0, 210, 255, 0.12);
+  color: #00d2ff;
+  padding: 1px 5px;
+  border-radius: 3px;
+  margin-left: 6px;
 }
 
 .cb-command-search-icon {

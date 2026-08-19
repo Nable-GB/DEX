@@ -1,9 +1,10 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import { Search, Command, ArrowRight, Zap, TrendingUp, Layers, CreditCard, Sparkles, X } from 'lucide-react';
+import { Search, Command, ArrowRight, Zap, TrendingUp, Layers, CreditCard, Sparkles, X, Filter } from 'lucide-react';
 import { CryptoIcon } from './crypto-icons';
-import { DEFAULT_MARKETS, MarketInfo } from './market-header';
+import { DEFAULT_MARKETS, MarketInfo, MarketCategory } from './market-header';
+import { sounds } from '@/lib/sound-effects';
 
 interface CommandPaletteProps {
   isOpen: boolean;
@@ -21,6 +22,7 @@ export function CommandPalette({
   onOpenOnboarding,
 }: CommandPaletteProps) {
   const [query, setQuery] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState<MarketCategory>('All');
   const [selectedIndex, setSelectedIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -29,6 +31,7 @@ export function CommandPalette({
     if (isOpen) {
       setTimeout(() => inputRef.current?.focus(), 50);
       setQuery('');
+      setSelectedCategory('All');
       setSelectedIndex(0);
     }
   }, [isOpen]);
@@ -39,9 +42,6 @@ export function CommandPalette({
       if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
         e.preventDefault();
         if (isOpen) onClose();
-        else {
-          // Open triggered by parent if wired, or handled here
-        }
       }
       if (e.key === 'Escape' && isOpen) {
         onClose();
@@ -54,22 +54,26 @@ export function CommandPalette({
   if (!isOpen) return null;
 
   // Filter items
-  const filteredMarkets = DEFAULT_MARKETS.filter(
-    (m) =>
+  const filteredMarkets = DEFAULT_MARKETS.filter((m) => {
+    const matchCategory = selectedCategory === 'All' || m.category === selectedCategory;
+    const matchQuery =
       m.base.toLowerCase().includes(query.toLowerCase()) ||
-      m.displaySymbol.toLowerCase().includes(query.toLowerCase())
-  );
+      m.displaySymbol.toLowerCase().includes(query.toLowerCase()) ||
+      m.category.toLowerCase().includes(query.toLowerCase());
+    return matchCategory && matchQuery;
+  });
 
   const navigationActions = [
     { id: 'nav-trade', title: 'Open Trade Workspace', icon: TrendingUp, action: () => onNavigate('trade'), category: 'Navigation' },
     { id: 'nav-products', title: 'View B2B SaaS Products', icon: Sparkles, action: () => onNavigate('products'), category: 'Navigation' },
     { id: 'nav-pricing', title: 'Pricing & Revenue Calculator', icon: CreditCard, action: () => onNavigate('pricing'), category: 'Navigation' },
     { id: 'nav-demo', title: 'Request White-Label Demo & API Key', icon: Zap, action: onOpenOnboarding, category: 'Actions' },
-  ].filter((item) => item.title.toLowerCase().includes(query.toLowerCase()));
+  ].filter((item) => selectedCategory === 'All' && item.title.toLowerCase().includes(query.toLowerCase()));
 
   const totalItems = filteredMarkets.length + navigationActions.length;
 
   const handleSelect = (index: number) => {
+    sounds.playClick();
     if (index < filteredMarkets.length) {
       onSelectMarket(filteredMarkets[index]);
       onClose();
@@ -95,6 +99,8 @@ export function CommandPalette({
     }
   };
 
+  const categories: MarketCategory[] = ['All', 'L1', 'Layer2', 'Meme', 'AI', 'DeFi'];
+
   return (
     <div className="cb-command-backdrop" onClick={onClose}>
       <div
@@ -108,7 +114,7 @@ export function CommandPalette({
           <input
             ref={inputRef}
             type="text"
-            placeholder="Search markets, pairs, or actions (e.g. BTC, ETH, SaaS, Pricing)..."
+            placeholder="Search 30+ perpetual markets, pairs, or actions (⌘K)..."
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
@@ -121,18 +127,38 @@ export function CommandPalette({
           </div>
         </div>
 
+        {/* Category Tabs in Command Palette */}
+        <div className="cb-cmd-cats-bar">
+          {categories.map((cat) => (
+            <button
+              key={cat}
+              onClick={() => {
+                sounds.playClick();
+                setSelectedCategory(cat);
+                setSelectedIndex(0);
+              }}
+              className={`cb-cmd-cat-btn ${selectedCategory === cat ? 'active' : ''}`}
+            >
+              {cat === 'Layer2' ? 'Layer 2' : cat === 'AI' ? 'AI & DePIN' : cat}
+            </button>
+          ))}
+        </div>
+
         {/* Results List */}
         <div className="cb-command-results-list">
           {/* Markets Section */}
           {filteredMarkets.length > 0 && (
             <div className="cb-command-group">
-              <div className="cb-command-group-title">Perpetual Markets</div>
+              <div className="cb-command-group-title">
+                Perpetual Markets ({filteredMarkets.length})
+              </div>
               {filteredMarkets.map((m, idx) => {
                 const isSelected = selectedIndex === idx;
                 return (
                   <div
                     key={m.symbol}
                     onClick={() => {
+                      sounds.playTab();
                       onSelectMarket(m);
                       onClose();
                     }}
@@ -142,12 +168,12 @@ export function CommandPalette({
                     <div className="cb-cmd-item-left">
                       <CryptoIcon symbol={m.base} size={22} />
                       <div className="cb-cmd-names">
-                        <b>{m.base} / USDC</b>
-                        <span className="cb-cmd-sub">Perpetual · {m.maxLeverage}x Max</span>
+                        <b>{m.base} / USDC <span className="cb-cmd-tag">{m.category}</span></b>
+                        <span className="cb-cmd-sub">Perpetual · {m.maxLeverage}× Cross · Vol ${(m.volume24h / 1e6).toFixed(1)}M</span>
                       </div>
                     </div>
                     <div className="cb-cmd-item-right">
-                      <b>${m.price.toLocaleString(undefined, { minimumFractionDigits: m.price < 10 ? 4 : 2 })}</b>
+                      <b>${m.price < 1 ? m.price.toFixed(6) : m.price.toLocaleString(undefined, { minimumFractionDigits: m.price < 10 ? 4 : 2 })}</b>
                       <span className={m.change24h >= 0 ? 'text-green' : 'text-red'}>
                         {m.change24h >= 0 ? '+' : ''}{m.change24h.toFixed(2)}%
                       </span>
@@ -170,6 +196,7 @@ export function CommandPalette({
                   <div
                     key={item.id}
                     onClick={() => {
+                      sounds.playTab();
                       item.action();
                       onClose();
                     }}
