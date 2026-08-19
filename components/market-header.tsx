@@ -566,6 +566,16 @@ export function MarketHeader({
 
         <div className="cb-stat-divider" />
 
+        {/* 24h High & Low */}
+        <div className="cb-stat-pill">
+          <span className="cb-stat-k">24h High / Low</span>
+          <span className="cb-stat-v font-mono">
+            ${selectedMarket.high24h.toLocaleString()} / ${selectedMarket.low24h.toLocaleString()}
+          </span>
+        </div>
+
+        <div className="cb-stat-divider" />
+
         {/* 24h Range Bar Indicator */}
         <div className="cb-range-bar-box" title={`24h Low: $${selectedMarket.low24h} | High: $${selectedMarket.high24h}`}>
           <div className="cb-range-labels">
@@ -585,19 +595,29 @@ export function MarketHeader({
         {/* 24h Volume */}
         <div className="cb-stat-pill">
           <span className="cb-stat-k">24h Volume</span>
-          <span className="cb-stat-v">${(selectedMarket.volume24h / 1e6).toFixed(2)}M</span>
+          <span className="cb-stat-v font-mono">${(selectedMarket.volume24h / 1e6).toFixed(2)}M</span>
         </div>
 
-        {/* Funding Rate */}
+        <div className="cb-stat-divider" />
+
+        {/* Open Interest */}
+        <div className="cb-stat-pill">
+          <span className="cb-stat-k">Open Interest</span>
+          <span className="cb-stat-v font-mono">${(selectedMarket.volume24h * 0.42 / 1e6).toFixed(2)}M</span>
+        </div>
+
+        <div className="cb-stat-divider" />
+
+        {/* Funding Rate & Countdown */}
         <div className="cb-stat-pill highlight">
-          <span className="cb-stat-k">Funding / 8h</span>
-          <span className="cb-stat-v text-cyan">{formattedFunding}</span>
+          <span className="cb-stat-k">Funding (03:42:15)</span>
+          <span className="cb-stat-v text-cyan font-mono">{formattedFunding}</span>
         </div>
       </div>
 
       {/* Right Quick Tokens Carousel + Search ⌘K */}
       <div className="cb-quick-tokens-bar">
-        {markets.slice(0, 6).map((m) => (
+        {markets.slice(0, 8).map((m) => (
           <button
             key={m.symbol}
             onClick={() => {

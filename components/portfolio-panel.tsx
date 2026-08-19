@@ -305,15 +305,16 @@ export function PortfolioPanel() {
           </button>
         </div>
 
-        {isConnected && (
-          <div className="cb-port-balance-quick">
-            <span className="cb-bal-lbl">Equity:</span>
-            <span className="cb-bal-val font-mono">${totalCollateral.toLocaleString(undefined, { minimumFractionDigits: 2 })} USDC</span>
-            <span className="cb-bal-div">•</span>
-            <span className="cb-bal-lbl">Available:</span>
-            <span className="cb-bal-val font-mono">${freeCollateral.toLocaleString(undefined, { minimumFractionDigits: 2 })} USDC</span>
-          </div>
-        )}
+        <div className="cb-port-balance-quick">
+          <span className="cb-bal-lbl">{isConnected ? 'Equity:' : 'Demo Equity:'}</span>
+          <span className="cb-bal-val font-mono">${(isConnected ? totalCollateral : 2500).toLocaleString(undefined, { minimumFractionDigits: 2 })} USDC</span>
+          <span className="cb-bal-div">•</span>
+          <span className="cb-bal-lbl">{isConnected ? 'Available:' : 'Available:'}</span>
+          <span className="cb-bal-val font-mono">${(isConnected ? freeCollateral : 2500).toLocaleString(undefined, { minimumFractionDigits: 2 })} USDC</span>
+          <span className="cb-bal-div">•</span>
+          <span className="cb-bal-lbl">Margin Usage:</span>
+          <span className="cb-bal-val font-mono text-green">0.0%</span>
+        </div>
       </div>
 
       {/* Tab Content Body */}
@@ -323,13 +324,18 @@ export function PortfolioPanel() {
             <div className="cb-empty-icon-wrap">
               <Wallet size={24} className="text-cyan" />
             </div>
-            <h3 className="cb-empty-title">Wallet Not Connected</h3>
+            <h3 className="cb-empty-title">Ready to Trade on Testnet</h3>
             <p className="cb-empty-desc">
-              Connect your EVM wallet to view real-time testnet positions, open orders, and collateral breakdown.
+              Connect your Web3 EVM wallet on Arbitrum Sepolia to execute real-time orders with zero financial risk.
             </p>
+            <div className="cb-empty-badges-row">
+              <span className="cb-empty-pill">⚡ Up to 100× Leverage</span>
+              <span className="cb-empty-pill">🛡️ Arbitrum Sepolia Testnet</span>
+              <span className="cb-empty-pill">💧 Shared Orderly CLOB Liquidity</span>
+            </div>
             <button onClick={handleConnectWallet} className="cb-empty-connect-btn">
               <Wallet size={14} />
-              <span>Connect Wallet</span>
+              <span>Connect Wallet to Trade</span>
             </button>
           </div>
         ) : (
