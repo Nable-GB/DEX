@@ -1,9 +1,9 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { useOrderbookStream } from '@orderly.network/hooks';
 import { CryptoIcon } from './crypto-icons';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, BarChart3, Activity } from 'lucide-react';
 
 interface OrderbookPanelProps {
   symbol: string;
@@ -12,8 +12,26 @@ interface OrderbookPanelProps {
 }
 
 export function OrderbookPanel({ symbol, currentPrice, onSelectPrice }: OrderbookPanelProps) {
-  const [activeTab, setActiveTab] = useState<'book' | 'trades'>('book');
+  const [activeTab, setActiveTab] = useState<'book' | 'trades' | 'depth'>('book');
   const [precision, setPrecision] = useState<string>('0.1');
+
+  // Track price flash direction
+  const prevPriceRef = useRef(currentPrice);
+  const [priceFlash, setPriceFlash] = useState<'up' | 'down' | null>(null);
+
+  useEffect(() => {
+    if (currentPrice > prevPriceRef.current) {
+      setPriceFlash('up');
+      const timer = setTimeout(() => setPriceFlash(null), 600);
+      prevPriceRef.current = currentPrice;
+      return () => clearTimeout(timer);
+    } else if (currentPrice < prevPriceRef.current) {
+      setPriceFlash('down');
+      const timer = setTimeout(() => setPriceFlash(null), 600);
+      prevPriceRef.current = currentPrice;
+      return () => clearTimeout(timer);
+    }
+  }, [currentPrice]);
 
   const orderbookTuple = useOrderbookStream(symbol, undefined, { level: 8 });
   const data = Array.isArray(orderbookTuple) ? orderbookTuple[0] : orderbookTuple;
@@ -80,6 +98,9 @@ export function OrderbookPanel({ symbol, currentPrice, onSelectPrice }: Orderboo
 
   const maxAskTotal = asks.length > 0 ? asks[asks.length - 1].total : 1;
   const maxBidTotal = bids.length > 0 ? bids[bids.length - 1].total : 1;
+  const totalVolumeInDepth = maxAskTotal + maxBidTotal;
+  const bidRatio = Math.round((maxBidTotal / totalVolumeInDepth) * 100);
+  const askRatio = 100 - bidRatio;
   const spread = asks.length > 0 && bids.length > 0 ? asks[0].price - bids[0].price : 0.05;
 
   const recentTrades = useMemo(() => [
@@ -93,7 +114,7 @@ export function OrderbookPanel({ symbol, currentPrice, onSelectPrice }: Orderboo
 
   return (
     <div className="cb-orderbook-card">
-      {/* Header Bar */}
+      {/* Header Bar with 3 Tabs */}
       <div className="cb-book-header">
         <div className="cb-book-tabs">
           <button
@@ -108,6 +129,12 @@ export function OrderbookPanel({ symbol, currentPrice, onSelectPrice }: Orderboo
           >
             Trades
           </button>
+          <button
+            onClick={() => setActiveTab('depth')}
+            className={`cb-book-tab ${activeTab === 'depth' ? 'active' : ''}`}
+          >
+            Depth Wall
+          </button>
         </div>
 
         {activeTab === 'book' && (
@@ -117,7 +144,7 @@ export function OrderbookPanel({ symbol, currentPrice, onSelectPrice }: Orderboo
         )}
       </div>
 
-      {activeTab === 'book' ? (
+      {activeTab === 'book' && (
         <>
           {/* Column Titles */}
           <div className="cb-book-columns-title">
@@ -148,11 +175,18 @@ export function OrderbookPanel({ symbol, currentPrice, onSelectPrice }: Orderboo
             })}
           </div>
 
-          {/* Mid Price & Spread Line */}
-          <div className="cb-book-mid-line">
+          {/* Mid Price & Spread Line with Flash Animation */}
+          <div className={`cb-book-mid-line ${priceFlash ? `flash-${priceFlash}` : ''}`}>
             <div className="cb-mid-price">
               <b>${currentPrice.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</b>
               <span className="cb-spread-badge">Spread: {spread > 0 ? spread.toFixed(2) : '0.05'}</span>
+            </div>
+            <div className="cb-bid-ask-ratio-bar">
+              <span className="ratio-bids text-green">{bidRatio}%</span>
+              <div className="ratio-track">
+                <div className="ratio-fill-bid" style={{ width: `${bidRatio}%` }} />
+              </div>
+              <span className="ratio-asks text-red">{askRatio}%</span>
             </div>
           </div>
 
@@ -178,7 +212,9 @@ export function OrderbookPanel({ symbol, currentPrice, onSelectPrice }: Orderboo
             })}
           </div>
         </>
-      ) : (
+      )}
+
+      {activeTab === 'trades' && (
         <div className="cb-trades-list-view">
           <div className="cb-trades-head">
             <span>Price (USDC)</span>
@@ -195,6 +231,49 @@ export function OrderbookPanel({ symbol, currentPrice, onSelectPrice }: Orderboo
                 <span className="text-right text-muted">{t.time}</span>
               </div>
             ))}
+          </div>
+        </div>
+      )}
+
+      {activeTab === 'depth' && (
+        <div className="cb-depth-wall-view">
+          <div className="depth-wall-header">
+            <div className="depth-side-stat">
+              <span className="text-green font-bold">Bids: {maxBidTotal.toFixed(2)} {baseSymbol}</span>
+              <span className="text-muted text-xs">({bidRatio}%)</span>
+            </div>
+            <div className="depth-mid-indicator">
+              <span>Mid: ${currentPrice.toFixed(2)}</span>
+            </div>
+            <div className="depth-side-stat text-right">
+              <span className="text-red font-bold">Asks: {maxAskTotal.toFixed(2)} {baseSymbol}</span>
+              <span className="text-muted text-xs">({askRatio}%)</span>
+            </div>
+          </div>
+
+          {/* Visual Cumulative Depth Wall */}
+          <div className="depth-wall-chart">
+            <div className="depth-wall-bids">
+              {bids.slice(0, 6).map((b, i) => (
+                <div
+                  key={i}
+                  className="depth-wall-bar green"
+                  style={{ height: `${(b.total / maxBidTotal) * 100}%` }}
+                  title={`Bid: $${b.price.toFixed(2)} | Total: ${b.total.toFixed(2)}`}
+                />
+              ))}
+            </div>
+            <div className="depth-wall-divider" />
+            <div className="depth-wall-asks">
+              {asks.slice(0, 6).map((a, i) => (
+                <div
+                  key={i}
+                  className="depth-wall-bar red"
+                  style={{ height: `${(a.total / maxAskTotal) * 100}%` }}
+                  title={`Ask: $${a.price.toFixed(2)} | Total: ${a.total.toFixed(2)}`}
+                />
+              ))}
+            </div>
           </div>
         </div>
       )}

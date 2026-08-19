@@ -1,18 +1,20 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useAccount, useCollateral } from '@orderly.network/hooks';
 import { AccountStatusEnum } from '@orderly.network/types';
 import { MarketInfo } from './market-header';
 import { TestnetSafeguardModal, OrderPreviewDetails } from './testnet-safeguard-modal';
 import { CryptoIcon } from './crypto-icons';
-import { ChevronDown, Zap, ShieldCheck, Check, Sparkles, SlidersHorizontal, Info } from 'lucide-react';
+import { ChevronDown, Zap, ShieldCheck, Check, Sparkles, SlidersHorizontal, Info, AlertTriangle, Shield } from 'lucide-react';
 
 interface OrderEntryPanelProps {
   market: MarketInfo;
   selectedPrice?: number | null;
   onOrderSubmitted?: () => void;
 }
+
+const LEVERAGE_PRESETS = [5, 10, 20, 50, 100];
 
 export function OrderEntryPanel({ market, selectedPrice }: OrderEntryPanelProps) {
   const { state, account } = useAccount();
@@ -54,6 +56,14 @@ export function OrderEntryPanel({ market, selectedPrice }: OrderEntryPanelProps)
   const numSize = parseFloat(sizeInput) || 0;
   const notionalValue = numSize * activePrice;
   const marginRequired = leverage > 0 ? notionalValue / leverage : 0;
+  const maxPurchasingPower = availableUSDC * leverage;
+
+  // Liquidation Risk Assessment
+  const riskAssessment = useMemo(() => {
+    if (leverage <= 10) return { label: 'Low Risk', level: 'safe', color: 'text-green', percent: 25 };
+    if (leverage <= 25) return { label: 'Moderate', level: 'moderate', color: 'text-yellow', percent: 55 };
+    return { label: 'High Volatility', level: 'danger', color: 'text-red', percent: 90 };
+  }, [leverage]);
 
   // Set size from quick percentage buttons
   const handleQuickPercent = (percent: number) => {
@@ -120,7 +130,7 @@ export function OrderEntryPanel({ market, selectedPrice }: OrderEntryPanelProps)
     leverage,
     notionalValue,
     marginRequired,
-    estLiqPrice: isBuy ? activePrice * 0.92 : activePrice * 1.08,
+    estLiqPrice: isBuy ? activePrice * (1 - (1 / leverage) * 0.9) : activePrice * (1 + (1 / leverage) * 0.9),
   };
 
   return (
@@ -208,6 +218,7 @@ export function OrderEntryPanel({ market, selectedPrice }: OrderEntryPanelProps)
         </div>
         <div className="cb-input-subtext">
           <span>≈ ${(notionalValue || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USDC</span>
+          <span className="cb-max-power">Max: ${maxPurchasingPower.toLocaleString()}</span>
         </div>
       </div>
 
@@ -219,12 +230,35 @@ export function OrderEntryPanel({ market, selectedPrice }: OrderEntryPanelProps)
         <button onClick={() => handleQuickPercent(100)} type="button" className="cb-pct-btn">Max</button>
       </div>
 
-      {/* Leverage Slider Card */}
+      {/* Leverage Card with Quick Presets */}
       <div className="cb-leverage-card">
         <div className="cb-leverage-header">
-          <span className="cb-lev-lbl">Leverage Exposure</span>
+          <div className="cb-lev-title-wrap">
+            <span className="cb-lev-lbl">Leverage Exposure</span>
+            <span className={`cb-risk-tag ${riskAssessment.level}`}>
+              {riskAssessment.label}
+            </span>
+          </div>
           <span className="cb-lev-val">{leverage}x</span>
         </div>
+
+        {/* Quick Leverage Preset Pills */}
+        <div className="cb-lev-presets-row">
+          {LEVERAGE_PRESETS.map((p) => {
+            if (p > market.maxLeverage) return null;
+            return (
+              <button
+                key={p}
+                type="button"
+                onClick={() => setLeverage(p)}
+                className={`cb-lev-preset-btn ${leverage === p ? 'active' : ''}`}
+              >
+                {p}x
+              </button>
+            );
+          })}
+        </div>
+
         <input
           type="range"
           min="1"
@@ -234,6 +268,7 @@ export function OrderEntryPanel({ market, selectedPrice }: OrderEntryPanelProps)
           onChange={(e) => setLeverage(Number(e.target.value))}
           className="cb-range-slider"
         />
+
         <div className="cb-lev-scale">
           <span>1x</span>
           <span>10x</span>
@@ -281,6 +316,10 @@ export function OrderEntryPanel({ market, selectedPrice }: OrderEntryPanelProps)
         <div className="cb-summary-row">
           <span>Margin Required</span>
           <b>${marginRequired.toFixed(2)} USDC</b>
+        </div>
+        <div className="cb-summary-row">
+          <span>Est. Liq Price</span>
+          <b className="font-mono">${orderPreview.estLiqPrice.toFixed(2)}</b>
         </div>
         <div className="cb-summary-row">
           <span>Orderly Fee (0.04%)</span>

@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { useFundingRate, useTickerStream } from '@orderly.network/hooks';
-import { ChevronDown, Star, Clock, Zap, ArrowUpRight, ArrowDownRight } from 'lucide-react';
+import { ChevronDown, Star, Clock, Zap, ArrowUpRight, ArrowDownRight, Search, Command } from 'lucide-react';
 import { CryptoIcon } from './crypto-icons';
 
 export interface MarketInfo {
@@ -120,10 +120,16 @@ export const DEFAULT_MARKETS: MarketInfo[] = [
 interface MarketHeaderProps {
   selectedMarket: MarketInfo;
   onSelectMarket: (market: MarketInfo) => void;
+  onOpenCommandPalette?: () => void;
   markets?: MarketInfo[];
 }
 
-export function MarketHeader({ selectedMarket, onSelectMarket, markets = DEFAULT_MARKETS }: MarketHeaderProps) {
+export function MarketHeader({
+  selectedMarket,
+  onSelectMarket,
+  onOpenCommandPalette,
+  markets = DEFAULT_MARKETS,
+}: MarketHeaderProps) {
   const ticker = useTickerStream(selectedMarket.symbol);
   const funding = useFundingRate(selectedMarket.symbol);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -140,6 +146,12 @@ export function MarketHeader({ selectedMarket, onSelectMarket, markets = DEFAULT
   const formattedFunding = funding?.est_funding_rate
     ? `${(parseFloat(funding.est_funding_rate) * 100).toFixed(4)}%`
     : '0.0100%';
+
+  // 24h Range Bar Calculation (% position between Low and High)
+  const rangeSpan = selectedMarket.high24h - selectedMarket.low24h;
+  const rangePercent = rangeSpan > 0
+    ? Math.min(100, Math.max(0, ((livePrice - selectedMarket.low24h) / rangeSpan) * 100))
+    : 50;
 
   return (
     <div className="cb-market-header">
@@ -205,17 +217,21 @@ export function MarketHeader({ selectedMarket, onSelectMarket, markets = DEFAULT
 
         <div className="cb-stat-divider" />
 
-        {/* 24h High */}
-        <div className="cb-stat-pill">
-          <span className="cb-stat-k">24h High</span>
-          <span className="cb-stat-v">${selectedMarket.high24h.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+        {/* 24h Range Bar Indicator */}
+        <div className="cb-range-bar-box" title={`24h Low: $${selectedMarket.low24h} | High: $${selectedMarket.high24h}`}>
+          <div className="cb-range-labels">
+            <span>24h Range</span>
+            <span className="cb-range-values">
+              ${selectedMarket.low24h.toLocaleString(undefined, { minimumFractionDigits: selectedMarket.low24h < 10 ? 3 : 1 })} - ${selectedMarket.high24h.toLocaleString(undefined, { minimumFractionDigits: selectedMarket.high24h < 10 ? 3 : 1 })}
+            </span>
+          </div>
+          <div className="cb-range-track">
+            <div className="cb-range-fill" style={{ width: `${rangePercent}%` }} />
+            <div className="cb-range-thumb" style={{ left: `${rangePercent}%` }} />
+          </div>
         </div>
 
-        {/* 24h Low */}
-        <div className="cb-stat-pill">
-          <span className="cb-stat-k">24h Low</span>
-          <span className="cb-stat-v">${selectedMarket.low24h.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
-        </div>
+        <div className="cb-stat-divider" />
 
         {/* 24h Volume */}
         <div className="cb-stat-pill">
@@ -230,7 +246,7 @@ export function MarketHeader({ selectedMarket, onSelectMarket, markets = DEFAULT
         </div>
       </div>
 
-      {/* Right Quick Tokens Carousel */}
+      {/* Right Quick Tokens Carousel + Search ⌘K */}
       <div className="cb-quick-tokens-bar">
         {markets.slice(0, 4).map((m) => (
           <button
@@ -245,6 +261,16 @@ export function MarketHeader({ selectedMarket, onSelectMarket, markets = DEFAULT
             </span>
           </button>
         ))}
+
+        {/* Command Palette Trigger */}
+        <button
+          onClick={onOpenCommandPalette}
+          className="cb-search-cmd-btn"
+          title="Search markets (⌘K)"
+        >
+          <Search size={13} />
+          <span className="cmd-key-badge">⌘K</span>
+        </button>
       </div>
     </div>
   );

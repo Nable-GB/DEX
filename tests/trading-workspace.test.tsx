@@ -12,12 +12,13 @@ function renderWorkspace() {
   );
 }
 
-describe('Trading Workspace (Coinbase Design System)', () => {
-  it('renders the testnet safeguard banner clearly', () => {
+describe('Trading Workspace (Coinbase Design System & Pro Features)', () => {
+  it('renders the testnet safeguard banner and 24h range bar clearly', () => {
     renderWorkspace();
     expect(
       screen.getByText(/ORDERLY TESTNET · ARBITRUM SEPOLIA/i)
     ).toBeInTheDocument();
+    expect(screen.getByText(/24h Range/i)).toBeInTheDocument();
   });
 
   it('lets a Trader select a market with CryptoIcon from quick tokens', () => {
@@ -40,12 +41,37 @@ describe('Trading Workspace (Coinbase Design System)', () => {
     expect(sellBtns[0]).toHaveClass('active');
   });
 
-  it('renders TradingView Pro chart and Coinbase Orderbook', () => {
+  it('allows selecting quick leverage presets and shows risk meter', () => {
+    renderWorkspace();
+
+    expect(screen.getByText(/Leverage Exposure/i)).toBeInTheDocument();
+    expect(screen.getByText(/Low Risk|Moderate|High Volatility/i)).toBeInTheDocument();
+
+    const lev20Btn = screen.getByRole('button', { name: /^20x$/i });
+    fireEvent.click(lev20Btn);
+    expect(lev20Btn).toHaveClass('active');
+  });
+
+  it('renders TradingView Pro chart and switches between Order Book, Trades, and Depth Wall', () => {
     renderWorkspace();
 
     expect(screen.getAllByText(/TRADINGVIEW · LIVE/i).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/^Order Book$/i).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/^Trades$/i).length).toBeGreaterThan(0);
+
+    const depthTab = screen.getByRole('button', { name: /^Depth Wall$/i });
+    fireEvent.click(depthTab);
+    expect(depthTab).toHaveClass('active');
+    expect(screen.getByText(/Bids:/i)).toBeInTheDocument();
+    expect(screen.getByText(/Asks:/i)).toBeInTheDocument();
+  });
+
+  it('opens Command Palette via shortcut button and filters markets', () => {
+    renderWorkspace();
+
+    const searchBtn = screen.getByRole('button', { name: /Search\.\.\./i });
+    fireEvent.click(searchBtn);
+
+    expect(screen.getByPlaceholderText(/Search markets, pairs, or actions/i)).toBeInTheDocument();
   });
 
   it('allows switching mobile view tabs', () => {

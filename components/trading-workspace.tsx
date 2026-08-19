@@ -10,8 +10,9 @@ import { PortfolioPanel } from './portfolio-panel';
 import { SaasProductsView } from './saas-products-view';
 import { SaasPricingView } from './saas-pricing-view';
 import { SaasOnboardingModal } from './saas-onboarding-modal';
+import { CommandPalette } from './command-palette';
 import { CryptoIcon } from './crypto-icons';
-import { BarChart2, BookOpen, Layers, Send, Sparkles, ShieldCheck, Wifi } from 'lucide-react';
+import { BarChart2, BookOpen, Layers, Send, Sparkles, ShieldCheck, Wifi, Search, Command } from 'lucide-react';
 import { VerichainLogo } from './verichain-logo';
 
 export type MainNavView = 'trade' | 'portfolio' | 'products' | 'pricing';
@@ -22,6 +23,9 @@ export function TradingWorkspace() {
   const [selectedMarket, setSelectedMarket] = useState<MarketInfo>(DEFAULT_MARKETS[0]);
   const [selectedPrice, setSelectedPrice] = useState<number | null>(null);
   const [mobileTab, setMobileTab] = useState<MobileViewTab>('chart');
+
+  // Command Palette State
+  const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState<boolean>(false);
 
   // SaaS Onboarding Modal State
   const [isOnboardingOpen, setIsOnboardingOpen] = useState<boolean>(false);
@@ -42,6 +46,18 @@ export function TradingWorkspace() {
     }
   }, []);
 
+  // Global Keyboard Shortcut ⌘K / Ctrl+K
+  useEffect(() => {
+    const handleGlobalKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+        e.preventDefault();
+        setIsCommandPaletteOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', handleGlobalKeyDown);
+    return () => window.removeEventListener('keydown', handleGlobalKeyDown);
+  }, []);
+
   const handlePriceSelect = (price: number) => {
     setSelectedPrice(price);
     if (typeof window !== 'undefined' && window.innerWidth <= 900) {
@@ -52,6 +68,18 @@ export function TradingWorkspace() {
   const handleOpenOnboarding = (productKey = 'whitelabel-dex') => {
     setOnboardingProductKey(productKey);
     setIsOnboardingOpen(true);
+  };
+
+  const handleSelectMarket = (m: MarketInfo) => {
+    setSelectedMarket(m);
+    setSelectedPrice(null);
+  };
+
+  const handleNavigateView = (view: 'trade' | 'products' | 'pricing') => {
+    setActiveView(view);
+    if (typeof window !== 'undefined') {
+      window.location.hash = view;
+    }
   };
 
   return (
@@ -65,25 +93,25 @@ export function TradingWorkspace() {
       {/* Main Top Navigation Header */}
       <header className="cb-navbar">
         <div className="cb-nav-left">
-          <div className="cb-brand-logo" onClick={() => setActiveView('trade')} style={{ cursor: 'pointer' }}>
+          <div className="cb-brand-logo" onClick={() => handleNavigateView('trade')} style={{ cursor: 'pointer' }}>
             <VerichainLogo size={28} />
           </div>
 
           <nav className="cb-nav-links" aria-label="Main Navigation">
             <button
-              onClick={() => { setActiveView('trade'); window.location.hash = 'trade'; }}
+              onClick={() => handleNavigateView('trade')}
               className={`cb-nav-btn ${activeView === 'trade' ? 'active' : ''}`}
             >
               Trade
             </button>
             <button
-              onClick={() => { setActiveView('products'); window.location.hash = 'products'; }}
+              onClick={() => handleNavigateView('products')}
               className={`cb-nav-btn ${activeView === 'products' ? 'active' : ''}`}
             >
               Products
             </button>
             <button
-              onClick={() => { setActiveView('pricing'); window.location.hash = 'pricing'; }}
+              onClick={() => handleNavigateView('pricing')}
               className={`cb-nav-btn ${activeView === 'pricing' ? 'active' : ''}`}
             >
               Pricing & SaaS
@@ -92,6 +120,17 @@ export function TradingWorkspace() {
         </div>
 
         <div className="cb-nav-right">
+          {/* Quick Search Shortcut */}
+          <button
+            onClick={() => setIsCommandPaletteOpen(true)}
+            className="cb-nav-search-btn"
+            title="Search markets and actions (⌘K)"
+          >
+            <Search size={14} className="text-muted" />
+            <span>Search...</span>
+            <kbd className="cb-kbd-badge">⌘K</kbd>
+          </button>
+
           <button
             onClick={() => handleOpenOnboarding('whitelabel-dex')}
             className="cb-demo-btn"
@@ -111,10 +150,8 @@ export function TradingWorkspace() {
           {/* Top Ticker & Market Header Bar */}
           <MarketHeader
             selectedMarket={selectedMarket}
-            onSelectMarket={(m) => {
-              setSelectedMarket(m);
-              setSelectedPrice(null);
-            }}
+            onSelectMarket={handleSelectMarket}
+            onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
             markets={DEFAULT_MARKETS}
           />
 
@@ -214,10 +251,7 @@ export function TradingWorkspace() {
       {activeView === 'products' && (
         <SaasProductsView
           onOpenOnboarding={handleOpenOnboarding}
-          onNavigateToPricing={() => {
-            setActiveView('pricing');
-            window.location.hash = 'pricing';
-          }}
+          onNavigateToPricing={() => handleNavigateView('pricing')}
         />
       )}
 
@@ -233,6 +267,15 @@ export function TradingWorkspace() {
         isOpen={isOnboardingOpen}
         onClose={() => setIsOnboardingOpen(false)}
         initialProduct={onboardingProductKey}
+      />
+
+      {/* Global Command Palette (⌘K) */}
+      <CommandPalette
+        isOpen={isCommandPaletteOpen}
+        onClose={() => setIsCommandPaletteOpen(false)}
+        onSelectMarket={handleSelectMarket}
+        onNavigate={handleNavigateView}
+        onOpenOnboarding={() => handleOpenOnboarding('whitelabel-dex')}
       />
 
       {/* Coinbase Style Clean Footer */}
