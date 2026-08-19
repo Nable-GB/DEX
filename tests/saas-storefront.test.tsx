@@ -22,16 +22,16 @@ describe('Verichain B2B SaaS Storefront', () => {
 
     expect(screen.getByText(/White-Label Perpetual DEX/i)).toBeInTheDocument();
     expect(screen.getByText(/Trading Widget & SDK/i)).toBeInTheDocument();
-    expect(screen.getByText(/Institutional API Gateway/i)).toBeInTheDocument();
+    expect(screen.getByText(/Institutional REST & WebSocket APIs/i)).toBeInTheDocument();
 
     // Click on Pricing tab
     const pricingNavBtn = screen.getByRole('button', { name: /^Pricing & SaaS$/i });
     fireEvent.click(pricingNavBtn);
 
-    expect(screen.getByText(/Starter Tier/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/Starter Tier/i).length).toBeGreaterThan(0);
     expect(screen.getByText(/Growth Tier/i)).toBeInTheDocument();
     expect(screen.getByText(/Enterprise Tier/i)).toBeInTheDocument();
-    expect(screen.getByText(/Interactive Tenant Revenue Calculator/i)).toBeInTheDocument();
+    expect(screen.getByText(/Interactive Revenue Share Calculator/i)).toBeInTheDocument();
   });
 
   it('interacts with the live White-Label DEX simulator in Products view', () => {
@@ -52,7 +52,7 @@ describe('Verichain B2B SaaS Storefront', () => {
     // Go to Pricing
     fireEvent.click(screen.getByRole('button', { name: /^Pricing & SaaS$/i }));
 
-    expect(screen.getByText(/PROJECTED MONTHLY REVENUE SHARE/i)).toBeInTheDocument();
+    expect(screen.getByText(/ESTIMATED NET MONTHLY PROFIT/i)).toBeInTheDocument();
 
     // Switch to Starter Tier button in calculator
     const starterCalcBtn = screen.getByRole('button', { name: /Starter \(80% Rebate\)/i });
