@@ -33,7 +33,7 @@ export function OrderbookPanel({ symbol, currentPrice, onSelectPrice }: Orderboo
     }
   }, [currentPrice]);
 
-  const orderbookTuple = useOrderbookStream(symbol, undefined, { level: 8 });
+  const orderbookTuple = useOrderbookStream(symbol, undefined, { level: 10 });
   const data = Array.isArray(orderbookTuple) ? orderbookTuple[0] : orderbookTuple;
 
   const baseSymbol = symbol.replace('PERP_', '').split('_')[0] || 'ETH';
@@ -44,13 +44,15 @@ export function OrderbookPanel({ symbol, currentPrice, onSelectPrice }: Orderboo
     let rawBids: { price: number; qty: number }[] = [];
 
     if (data?.asks && data.asks.length > 0) {
-      rawAsks = data.asks.slice(0, 8).map((item: any) => ({
+      rawAsks = data.asks.slice(0, 10).map((item: any) => ({
         price: Number(item[0]),
         qty: Number(item[1]),
       }));
     } else {
       const step = currentPrice * 0.00025;
       rawAsks = [
+        { price: currentPrice + step * 10, qty: 15.650 },
+        { price: currentPrice + step * 9, qty: 11.200 },
         { price: currentPrice + step * 8, qty: 12.450 },
         { price: currentPrice + step * 7, qty: 8.320 },
         { price: currentPrice + step * 6, qty: 24.180 },
@@ -63,7 +65,7 @@ export function OrderbookPanel({ symbol, currentPrice, onSelectPrice }: Orderboo
     }
 
     if (data?.bids && data.bids.length > 0) {
-      rawBids = data.bids.slice(0, 8).map((item: any) => ({
+      rawBids = data.bids.slice(0, 10).map((item: any) => ({
         price: Number(item[0]),
         qty: Number(item[1]),
       }));
@@ -78,6 +80,8 @@ export function OrderbookPanel({ symbol, currentPrice, onSelectPrice }: Orderboo
         { price: currentPrice - step * 6, qty: 11.450 },
         { price: currentPrice - step * 7, qty: 31.200 },
         { price: currentPrice - step * 8, qty: 19.500 },
+        { price: currentPrice - step * 9, qty: 14.120 },
+        { price: currentPrice - step * 10, qty: 27.800 },
       ];
     }
 
@@ -110,6 +114,8 @@ export function OrderbookPanel({ symbol, currentPrice, onSelectPrice }: Orderboo
     { id: 4, price: currentPrice + 0.3, size: 0.150, time: '17:15:28', side: 'buy' },
     { id: 5, price: currentPrice + 0.2, size: 2.890, time: '17:15:22', side: 'buy' },
     { id: 6, price: currentPrice - 0.1, size: 0.650, time: '17:15:15', side: 'sell' },
+    { id: 7, price: currentPrice + 0.4, size: 3.120, time: '17:15:08', side: 'buy' },
+    { id: 8, price: currentPrice, size: 0.940, time: '17:15:01', side: 'buy' },
   ], [currentPrice]);
 
   return (
@@ -139,13 +145,13 @@ export function OrderbookPanel({ symbol, currentPrice, onSelectPrice }: Orderboo
 
         {activeTab === 'book' && (
           <div className="cb-precision-pill">
-            <span>Precision: {precision}</span>
+            <span>0.1</span>
           </div>
         )}
       </div>
 
       {activeTab === 'book' && (
-        <>
+        <div className="cb-book-content-wrapper">
           {/* Column Titles */}
           <div className="cb-book-columns-title">
             <span>Price (USDC)</span>
@@ -211,7 +217,7 @@ export function OrderbookPanel({ symbol, currentPrice, onSelectPrice }: Orderboo
               );
             })}
           </div>
-        </>
+        </div>
       )}
 
       {activeTab === 'trades' && (
@@ -254,7 +260,7 @@ export function OrderbookPanel({ symbol, currentPrice, onSelectPrice }: Orderboo
           {/* Visual Cumulative Depth Wall */}
           <div className="depth-wall-chart">
             <div className="depth-wall-bids">
-              {bids.slice(0, 6).map((b, i) => (
+              {bids.slice(0, 8).map((b, i) => (
                 <div
                   key={i}
                   className="depth-wall-bar green"
@@ -265,7 +271,7 @@ export function OrderbookPanel({ symbol, currentPrice, onSelectPrice }: Orderboo
             </div>
             <div className="depth-wall-divider" />
             <div className="depth-wall-asks">
-              {asks.slice(0, 6).map((a, i) => (
+              {asks.slice(0, 8).map((a, i) => (
                 <div
                   key={i}
                   className="depth-wall-bar red"

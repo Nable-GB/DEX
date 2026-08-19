@@ -187,28 +187,27 @@ export function TradingWorkspace() {
             </button>
           </div>
 
-          {/* Desktop 3-Panel Focused Workspace */}
+          {/* Desktop 3-Column Balanced Pro Terminal Layout */}
           <div className="cb-workspace-grid desktop-only">
-            {/* Left Area (Chart + Orderbook Row) */}
-            <div className="cb-main-left-column">
-              <div className="cb-chart-wrapper">
-                <ChartPanel
-                  symbol={selectedMarket.symbol}
-                  currentPrice={selectedMarket.price}
-                />
-              </div>
-
-              <div className="cb-orderbook-wrapper">
-                <OrderbookPanel
-                  symbol={selectedMarket.symbol}
-                  currentPrice={selectedMarket.price}
-                  onSelectPrice={handlePriceSelect}
-                />
-              </div>
+            {/* Column 1: TradingView Chart */}
+            <div className="cb-chart-wrapper">
+              <ChartPanel
+                symbol={selectedMarket.symbol}
+                currentPrice={selectedMarket.price}
+              />
             </div>
 
-            {/* Right Area (Order Entry Form) */}
-            <div className="cb-main-right-column">
+            {/* Column 2: Level 2 Order Book & Trades */}
+            <div className="cb-orderbook-wrapper">
+              <OrderbookPanel
+                symbol={selectedMarket.symbol}
+                currentPrice={selectedMarket.price}
+                onSelectPrice={handlePriceSelect}
+              />
+            </div>
+
+            {/* Column 3: Order Entry Form */}
+            <div className="cb-order-entry-wrapper">
               <OrderEntryPanel
                 market={selectedMarket}
                 selectedPrice={selectedPrice}

@@ -740,15 +740,10 @@ body {
 
 .cb-workspace-grid {
   display: grid;
-  grid-template-columns: 1fr 340px;
+  grid-template-columns: minmax(520px, 1fr) 290px 320px;
   gap: 16px;
   min-height: 520px;
-}
-
-.cb-main-left-column {
-  display: grid;
-  grid-template-rows: auto auto;
-  gap: 16px;
+  align-items: stretch;
 }
 
 .cb-chart-wrapper {
@@ -756,6 +751,9 @@ body {
   border: 1px solid var(--border-card);
   border-radius: 14px;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
 }
 
 .cb-orderbook-wrapper {
@@ -763,9 +761,12 @@ body {
   border: 1px solid var(--border-card);
   border-radius: 14px;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
 }
 
-.cb-main-right-column {
+.cb-order-entry-wrapper {
   display: flex;
   flex-direction: column;
 }
