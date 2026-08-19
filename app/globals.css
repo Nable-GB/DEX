@@ -813,6 +813,76 @@ body {
   background: var(--cb-blue);
 }
 
+.cb-indicator-toggles {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.cb-ind-chip {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 4px;
+  padding: 3px 8px;
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--text-muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  transition: all 0.15s ease;
+}
+
+.cb-ind-chip:hover {
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.cb-ind-chip.ma7.active {
+  background: rgba(240, 185, 11, 0.15);
+  border-color: rgba(240, 185, 11, 0.4);
+  color: #f0b90b;
+}
+
+.cb-ind-chip.ma25.active {
+  background: rgba(236, 72, 153, 0.15);
+  border-color: rgba(236, 72, 153, 0.4);
+  color: #ec4899;
+}
+
+.cb-ind-chip.ma99.active {
+  background: rgba(0, 210, 255, 0.15);
+  border-color: rgba(0, 210, 255, 0.4);
+  color: #00d2ff;
+}
+
+/* Sound FX Toggle Button in Navbar */
+.cb-sound-toggle-btn {
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.15s ease;
+}
+
+.cb-sound-toggle-btn:hover {
+  background: var(--bg-card);
+  border-color: var(--cb-blue);
+  color: #fff;
+}
+
+.cb-sound-text {
+  font-size: 11px;
+}
+
 .cb-ohlc-stats {
   display: flex;
   gap: 10px;
@@ -1828,6 +1898,33 @@ body {
 
 .poster-stat span { font-size: 10px; color: var(--text-secondary); }
 .poster-stat b { font-size: 13px; color: #fff; font-family: monospace; }
+
+/* Viral PnL Share Actions Grid */
+.cb-share-actions-grid {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.cb-twitter-btn {
+  background: #1d9bf0;
+  color: #fff;
+  border: 0;
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.cb-twitter-btn:hover {
+  background: #1a8cd8;
+  transform: translateY(-1px);
+}
 
 .cb-footer {
   height: 36px;

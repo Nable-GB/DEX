@@ -97,4 +97,31 @@ describe('Trading Workspace (Coinbase Design System & Pro Features)', () => {
     fireEvent.click(assetsTabs[0]);
     expect(assetsTabs[0]).toHaveClass('active');
   });
+
+  it('renders and toggles Moving Average (MA7, MA25, MA99) indicator chips', () => {
+    renderWorkspace();
+
+    const ma7Btns = screen.getAllByTitle('Toggle MA(7)');
+    const ma25Btns = screen.getAllByTitle('Toggle MA(25)');
+    const ma99Btns = screen.getAllByTitle('Toggle MA(99)');
+
+    expect(ma7Btns.length).toBeGreaterThan(0);
+    expect(ma25Btns.length).toBeGreaterThan(0);
+    expect(ma99Btns.length).toBeGreaterThan(0);
+
+    const ma7Btn = ma7Btns[0];
+    expect(ma7Btn).toHaveClass('active');
+    fireEvent.click(ma7Btn);
+    expect(ma7Btn).not.toHaveClass('active');
+  });
+
+  it('toggles Sound FX audio state from navigation button', () => {
+    renderWorkspace();
+
+    const soundBtn = screen.getByTitle(/Sound FX:/i);
+    expect(soundBtn).toBeInTheDocument();
+    fireEvent.click(soundBtn);
+    expect(screen.getByText(/Muted/i)).toBeInTheDocument();
+  });
 });
+

@@ -1,9 +1,10 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { Radio } from 'lucide-react';
+import { Radio, Activity } from 'lucide-react';
 import { useTickerStream } from '@orderly.network/hooks';
-import type { IChartApi, ISeriesApi, CandlestickData, HistogramData, Time } from 'lightweight-charts';
+import type { IChartApi, ISeriesApi, CandlestickData, HistogramData, LineData, Time } from 'lightweight-charts';
+import { sounds } from '@/lib/sound-effects';
 
 interface ChartPanelProps {
   symbol: string;
@@ -13,13 +14,37 @@ interface ChartPanelProps {
 const TIMEFRAMES = ['1m', '5m', '15m', '1h', '4h', '1d'] as const;
 type Timeframe = typeof TIMEFRAMES[number];
 
+function calculateSMA(candles: CandlestickData<Time>[], period: number): LineData<Time>[] {
+  const result: LineData<Time>[] = [];
+  for (let i = period - 1; i < candles.length; i++) {
+    let sum = 0;
+    for (let j = 0; j < period; j++) {
+      sum += candles[i - j].close;
+    }
+    result.push({
+      time: candles[i].time,
+      value: Number((sum / period).toFixed(2)),
+    });
+  }
+  return result;
+}
+
 export function ChartPanel({ symbol, currentPrice }: ChartPanelProps) {
   const [timeframe, setTimeframe] = useState<Timeframe>('1h');
+  const [showMA7, setShowMA7] = useState<boolean>(true);
+  const [showMA25, setShowMA25] = useState<boolean>(true);
+  const [showMA99, setShowMA99] = useState<boolean>(false);
+
   const [ohlcStats, setOhlcStats] = useState<{ open: number; high: number; low: number; close: number } | null>(null);
+  const [maValues, setMaValues] = useState<{ ma7?: number; ma25?: number; ma99?: number }>({});
+
   const chartContainerRef = useRef<HTMLDivElement | null>(null);
   const chartRef = useRef<IChartApi | null>(null);
   const candleSeriesRef = useRef<ISeriesApi<'Candlestick'> | null>(null);
   const volumeSeriesRef = useRef<ISeriesApi<'Histogram'> | null>(null);
+  const ma7SeriesRef = useRef<ISeriesApi<'Line'> | null>(null);
+  const ma25SeriesRef = useRef<ISeriesApi<'Line'> | null>(null);
+  const ma99SeriesRef = useRef<ISeriesApi<'Line'> | null>(null);
 
   // Live Orderly WebSocket Ticker
   const ticker = useTickerStream(symbol);
@@ -29,7 +54,7 @@ export function ChartPanel({ symbol, currentPrice }: ChartPanelProps) {
   const initialChartData = useMemo(() => {
     const candles: CandlestickData<Time>[] = [];
     const volumes: HistogramData<Time>[] = [];
-    const count = 120;
+    const count = 140;
     const nowSec = Math.floor(Date.now() / 1000);
     const intervalSec =
       timeframe === '1m' ? 60 :
@@ -78,13 +103,13 @@ export function ChartPanel({ symbol, currentPrice }: ChartPanelProps) {
     return { candles, volumes };
   }, [symbol, currentPrice, timeframe, livePrice]);
 
-  // Initialize TradingView Lightweight Chart (Coinbase Slate Theme)
+  // Initialize TradingView Lightweight Chart (Coinbase Slate Theme + MA Technical Overlays)
   useEffect(() => {
     if (!chartContainerRef.current) return;
 
     let isMounted = true;
 
-    import('lightweight-charts').then(({ createChart, CandlestickSeries, HistogramSeries, ColorType }) => {
+    import('lightweight-charts').then(({ createChart, CandlestickSeries, HistogramSeries, LineSeries, ColorType }) => {
       if (!chartContainerRef.current || !isMounted) return;
 
       if (chartRef.current) {
@@ -157,8 +182,52 @@ export function ChartPanel({ symbol, currentPrice }: ChartPanelProps) {
         },
       });
 
+      // Technical Indicators: Moving Averages (MA 7, MA 25, MA 99)
+      const ma7Series = chart.addSeries(LineSeries, {
+        color: '#f0b90b',
+        lineWidth: 1,
+        priceLineVisible: false,
+        lastValueVisible: false,
+        visible: showMA7,
+      });
+
+      const ma25Series = chart.addSeries(LineSeries, {
+        color: '#ec4899',
+        lineWidth: 1,
+        priceLineVisible: false,
+        lastValueVisible: false,
+        visible: showMA25,
+      });
+
+      const ma99Series = chart.addSeries(LineSeries, {
+        color: '#00d2ff',
+        lineWidth: 1,
+        priceLineVisible: false,
+        lastValueVisible: false,
+        visible: showMA99,
+      });
+
+      // Calculate MA datasets
+      const ma7Data = calculateSMA(initialChartData.candles, 7);
+      const ma25Data = calculateSMA(initialChartData.candles, 25);
+      const ma99Data = calculateSMA(initialChartData.candles, 99);
+
       candleSeries.setData(initialChartData.candles);
       volumeSeries.setData(initialChartData.volumes);
+      ma7Series.setData(ma7Data);
+      ma25Series.setData(ma25Data);
+      ma99Series.setData(ma99Data);
+
+      // Initialize stats
+      if (initialChartData.candles.length > 0) {
+        const last = initialChartData.candles[initialChartData.candles.length - 1];
+        setOhlcStats({ open: last.open, high: last.high, low: last.low, close: last.close });
+        setMaValues({
+          ma7: ma7Data[ma7Data.length - 1]?.value,
+          ma25: ma25Data[ma25Data.length - 1]?.value,
+          ma99: ma99Data[ma99Data.length - 1]?.value,
+        });
+      }
 
       chart.subscribeCrosshairMove((param) => {
         if (!param.time || !param.seriesData) {
@@ -188,11 +257,9 @@ export function ChartPanel({ symbol, currentPrice }: ChartPanelProps) {
       chartRef.current = chart;
       candleSeriesRef.current = candleSeries;
       volumeSeriesRef.current = volumeSeries;
-
-      if (initialChartData.candles.length > 0) {
-        const last = initialChartData.candles[initialChartData.candles.length - 1];
-        setOhlcStats({ open: last.open, high: last.high, low: last.low, close: last.close });
-      }
+      ma7SeriesRef.current = ma7Series;
+      ma25SeriesRef.current = ma25Series;
+      ma99SeriesRef.current = ma99Series;
 
       chart.timeScale().fitContent();
     });
@@ -218,6 +285,19 @@ export function ChartPanel({ symbol, currentPrice }: ChartPanelProps) {
     };
   }, [initialChartData]);
 
+  // Toggle MA visibility
+  useEffect(() => {
+    ma7SeriesRef.current?.applyOptions({ visible: showMA7 });
+  }, [showMA7]);
+
+  useEffect(() => {
+    ma25SeriesRef.current?.applyOptions({ visible: showMA25 });
+  }, [showMA25]);
+
+  useEffect(() => {
+    ma99SeriesRef.current?.applyOptions({ visible: showMA99 });
+  }, [showMA99]);
+
   // Live Price tick
   useEffect(() => {
     if (candleSeriesRef.current && initialChartData.candles.length > 0) {
@@ -239,14 +319,27 @@ export function ChartPanel({ symbol, currentPrice }: ChartPanelProps) {
     }
   }, [livePrice, initialChartData]);
 
+  const handleTimeframeChange = (tf: Timeframe) => {
+    sounds.playTab();
+    setTimeframe(tf);
+  };
+
+  const handleToggleMA = (type: '7' | '25' | '99') => {
+    sounds.playClick();
+    if (type === '7') setShowMA7((p) => !p);
+    if (type === '25') setShowMA25((p) => !p);
+    if (type === '99') setShowMA99((p) => !p);
+  };
+
   return (
     <div className="cb-chart-card">
       <div className="cb-chart-header">
+        {/* Timeframe Selector */}
         <div className="cb-tf-group">
           {TIMEFRAMES.map((tf) => (
             <button
               key={tf}
-              onClick={() => setTimeframe(tf)}
+              onClick={() => handleTimeframeChange(tf)}
               className={`cb-tf-pill ${timeframe === tf ? 'active' : ''}`}
             >
               {tf}
@@ -254,6 +347,35 @@ export function ChartPanel({ symbol, currentPrice }: ChartPanelProps) {
           ))}
         </div>
 
+        {/* Technical Indicator MA Toggles */}
+        <div className="cb-indicator-toggles">
+          <button
+            onClick={() => handleToggleMA('7')}
+            className={`cb-ind-chip ma7 ${showMA7 ? 'active' : ''}`}
+            title="Toggle MA(7)"
+          >
+            <span>MA7</span>
+            {showMA7 && maValues.ma7 && <b className="font-mono">{maValues.ma7.toFixed(1)}</b>}
+          </button>
+          <button
+            onClick={() => handleToggleMA('25')}
+            className={`cb-ind-chip ma25 ${showMA25 ? 'active' : ''}`}
+            title="Toggle MA(25)"
+          >
+            <span>MA25</span>
+            {showMA25 && maValues.ma25 && <b className="font-mono">{maValues.ma25.toFixed(1)}</b>}
+          </button>
+          <button
+            onClick={() => handleToggleMA('99')}
+            className={`cb-ind-chip ma99 ${showMA99 ? 'active' : ''}`}
+            title="Toggle MA(99)"
+          >
+            <span>MA99</span>
+            {showMA99 && maValues.ma99 && <b className="font-mono">{maValues.ma99.toFixed(1)}</b>}
+          </button>
+        </div>
+
+        {/* OHLC Bar Stats */}
         {ohlcStats && (
           <div className="cb-ohlc-stats">
             <span>O <b className={ohlcStats.close >= ohlcStats.open ? 'text-green' : 'text-red'}>{ohlcStats.open.toLocaleString(undefined, { minimumFractionDigits: 2 })}</b></span>

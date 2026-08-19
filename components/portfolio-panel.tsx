@@ -1,10 +1,11 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useAccount, useCollateral, usePositions, useOrderStream } from '@orderly.network/hooks';
 import { AccountStatusEnum } from '@orderly.network/types';
-import { Layers, ListFilter, History, Coins, ExternalLink, XCircle, Sparkles, Share2, Edit3, X, Check, Copy, TrendingUp, TrendingDown, Wallet } from 'lucide-react';
+import { Layers, ListFilter, History, Coins, ExternalLink, XCircle, Sparkles, Share2, Edit3, X, Check, Copy, TrendingUp, TrendingDown, Wallet, Download, Twitter } from 'lucide-react';
 import { VerichainLogo } from './verichain-logo';
+import { sounds } from '@/lib/sound-effects';
 
 type PortfolioTab = 'positions' | 'orders' | 'history' | 'assets';
 
@@ -36,6 +37,7 @@ export function PortfolioPanel() {
   const [editTPInput, setEditTPInput] = useState<string>('');
   const [editSLInput, setEditSLInput] = useState<string>('');
   const [copiedPnL, setCopiedPnL] = useState<boolean>(false);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const isConnected = state.status > AccountStatusEnum.NotConnected && !!state.address;
 
@@ -87,6 +89,7 @@ export function PortfolioPanel() {
   const unsettledPnL = collateral?.unsettledPnL ?? (isConnected ? 221.06 : 0);
 
   const handleSaveTPSL = () => {
+    sounds.playSuccess();
     if (editTPSLPos) {
       setDemoPositions((prev) =>
         prev.map((p) =>
@@ -104,6 +107,7 @@ export function PortfolioPanel() {
   };
 
   const handleConnectWallet = () => {
+    sounds.playClick();
     if (typeof window !== 'undefined' && (window as any).ethereum) {
       (window as any).ethereum.request({ method: 'eth_requestAccounts' }).then((accs: string[]) => {
         if (accs && accs[0]) {
@@ -119,18 +123,158 @@ export function PortfolioPanel() {
     }
   };
 
+  // Generate Canvas PNG Image
+  const generateCanvasImage = () => {
+    if (!sharePos || !canvasRef.current) return null;
+    const canvas = canvasRef.current;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+
+    const width = 1200;
+    const height = 630;
+    canvas.width = width;
+    canvas.height = height;
+
+    // Background Gradient
+    const bgGrad = ctx.createLinearGradient(0, 0, width, height);
+    bgGrad.addColorStop(0, '#0a0d14');
+    bgGrad.addColorStop(0.5, '#0f1422');
+    bgGrad.addColorStop(1, '#07090e');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, width, height);
+
+    // Glow Circles
+    const glow1 = ctx.createRadialGradient(200, 150, 10, 200, 150, 400);
+    glow1.addColorStop(0, 'rgba(0, 82, 255, 0.25)');
+    glow1.addColorStop(1, 'rgba(0, 82, 255, 0)');
+    ctx.fillStyle = glow1;
+    ctx.fillRect(0, 0, width, height);
+
+    const glow2 = ctx.createRadialGradient(1000, 500, 10, 1000, 500, 350);
+    glow2.addColorStop(0, 'rgba(0, 210, 255, 0.15)');
+    glow2.addColorStop(1, 'rgba(0, 210, 255, 0)');
+    ctx.fillStyle = glow2;
+    ctx.fillRect(0, 0, width, height);
+
+    // Outer Border
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(20, 20, width - 40, height - 40);
+
+    // Header Logo & Brand
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 36px sans-serif';
+    ctx.fillText('VERICHAIN PRO', 60, 90);
+
+    ctx.fillStyle = '#8a919e';
+    ctx.font = 'bold 18px monospace';
+    ctx.fillText('ORDERLY TESTNET · ARBITRUM SEPOLIA', 60, 125);
+
+    // Market Pair & Leverage
+    const symDisplay = sharePos.symbol.replace('PERP_', '').replace('_', '/');
+    ctx.fillStyle = '#00d2ff';
+    ctx.font = 'bold 32px sans-serif';
+    ctx.fillText(`${symDisplay} PERPETUAL`, 60, 220);
+
+    ctx.fillStyle = '#0052ff';
+    ctx.fillRect(400, 192, 70, 34);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 20px monospace';
+    ctx.fillText(`${sharePos.leverage}×`, 415, 216);
+
+    // Big ROI %
+    const isPositive = sharePos.unrealized_pnl >= 0;
+    const roiText = `${isPositive ? '+' : ''}${(sharePos.unrealized_pnl_ROI * 100).toFixed(2)}%`;
+    ctx.fillStyle = isPositive ? '#00C076' : '#F1465D';
+    ctx.font = '900 96px monospace';
+    ctx.fillText(roiText, 60, 340);
+
+    // PnL in USDC
+    const pnlUsdText = `${isPositive ? '+' : ''}$${sharePos.unrealized_pnl.toFixed(2)} USDC`;
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 28px monospace';
+    ctx.fillText(pnlUsdText, 60, 395);
+
+    // Divider Line
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(60, 440);
+    ctx.lineTo(width - 60, 440);
+    ctx.stroke();
+
+    // Footer Stats: Entry Price & Mark Price
+    ctx.fillStyle = '#8a919e';
+    ctx.font = '18px sans-serif';
+    ctx.fillText('Entry Price', 60, 490);
+    ctx.fillText('Mark Price', 380, 490);
+    ctx.fillText('Exchange Terminal', 700, 490);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 26px monospace';
+    ctx.fillText(`$${sharePos.average_open_price.toLocaleString(undefined, { minimumFractionDigits: 2 })}`, 60, 530);
+    ctx.fillText(`$${sharePos.mark_price.toLocaleString(undefined, { minimumFractionDigits: 2 })}`, 380, 530);
+    ctx.fillStyle = '#00d2ff';
+    ctx.fillText('verichain-dex.vercel.app', 700, 530);
+
+    return canvas.toDataURL('image/png');
+  };
+
+  const handleDownloadPNG = () => {
+    sounds.playSuccess();
+    const dataUrl = generateCanvasImage();
+    if (!dataUrl || !sharePos) return;
+
+    const link = document.createElement('a');
+    link.download = `verichain-pnl-${sharePos.symbol.toLowerCase()}.png`;
+    link.href = dataUrl;
+    link.click();
+  };
+
+  const handleShareToTwitter = () => {
+    sounds.playClick();
+    if (!sharePos) return;
+    const isPositive = sharePos.unrealized_pnl >= 0;
+    const roi = (sharePos.unrealized_pnl_ROI * 100).toFixed(2);
+    const sym = sharePos.symbol.replace('PERP_', '').replace('_', '/');
+    const tweetText = encodeURIComponent(
+      `🔥 ${isPositive ? 'Crushed it' : 'Trading'} on @Verichain DEX!\n\n` +
+      `🪙 ${sym} Perpetual (${sharePos.leverage}x)\n` +
+      `📈 PnL: ${isPositive ? '+' : ''}${roi}% ($${sharePos.unrealized_pnl.toFixed(2)} USDC)\n\n` +
+      `Trade self-custodial perpetuals with shared liquidity:`
+    );
+    const tweetUrl = `https://twitter.com/intent/tweet?text=${tweetText}&url=https://verichain-dex.vercel.app`;
+    window.open(tweetUrl, '_blank');
+  };
+
   const handleCopyShare = () => {
+    sounds.playSuccess();
+    if (sharePos) {
+      const isPositive = sharePos.unrealized_pnl >= 0;
+      const roi = (sharePos.unrealized_pnl_ROI * 100).toFixed(2);
+      const sym = sharePos.symbol.replace('PERP_', '').replace('_', '/');
+      const summary = `Verichain Trade Flex: ${sym} (${sharePos.leverage}x) | PnL: ${isPositive ? '+' : ''}${roi}% ($${sharePos.unrealized_pnl.toFixed(2)} USDC) | https://verichain-dex.vercel.app`;
+      navigator.clipboard.writeText(summary);
+    }
     setCopiedPnL(true);
     setTimeout(() => setCopiedPnL(false), 2000);
   };
 
+  const handleTabSwitch = (tab: PortfolioTab) => {
+    sounds.playTab();
+    setActiveTab(tab);
+  };
+
   return (
     <div className="cb-portfolio-panel">
+      {/* Hidden Canvas for High-Resolution PNG generation */}
+      <canvas ref={canvasRef} style={{ display: 'none' }} />
+
       {/* Horizontal Tabs Bar */}
       <div className="cb-portfolio-tabs-bar">
         <div className="cb-port-tabs-left">
           <button
-            onClick={() => setActiveTab('positions')}
+            onClick={() => handleTabSwitch('positions')}
             className={`cb-port-tab-pill ${activeTab === 'positions' ? 'active' : ''}`}
           >
             <Layers size={14} />
@@ -138,7 +282,7 @@ export function PortfolioPanel() {
             <span className="cb-port-tab-badge">{positions.length}</span>
           </button>
           <button
-            onClick={() => setActiveTab('orders')}
+            onClick={() => handleTabSwitch('orders')}
             className={`cb-port-tab-pill ${activeTab === 'orders' ? 'active' : ''}`}
           >
             <ListFilter size={14} />
@@ -146,14 +290,14 @@ export function PortfolioPanel() {
             <span className="cb-port-tab-badge">{openOrders.length}</span>
           </button>
           <button
-            onClick={() => setActiveTab('history')}
+            onClick={() => handleTabSwitch('history')}
             className={`cb-port-tab-pill ${activeTab === 'history' ? 'active' : ''}`}
           >
             <History size={14} />
             <span>History</span>
           </button>
           <button
-            onClick={() => setActiveTab('assets')}
+            onClick={() => handleTabSwitch('assets')}
             className={`cb-port-tab-pill ${activeTab === 'assets' ? 'active' : ''}`}
           >
             <Coins size={14} />
@@ -237,6 +381,7 @@ export function PortfolioPanel() {
                             </td>
                             <td>
                               <div className="cb-tpsl-status-cell" onClick={() => {
+                                sounds.playClick();
                                 setEditTPSLPos(pos);
                                 setEditTPInput(pos.tp_price ? pos.tp_price.toString() : '');
                                 setEditSLInput(pos.sl_price ? pos.sl_price.toString() : '');
@@ -255,14 +400,20 @@ export function PortfolioPanel() {
                             <td>
                               <div className="cb-table-actions">
                                 <button
-                                  onClick={() => setSharePos(pos)}
+                                  onClick={() => {
+                                    sounds.playClick();
+                                    setSharePos(pos);
+                                  }}
                                   className="cb-table-btn share"
-                                  title="Share PnL Card"
+                                  title="Share Viral PnL Card"
                                 >
                                   <Share2 size={13} />
                                 </button>
                                 <button
-                                  onClick={() => alert(`Closing position for ${symDisplay}`)}
+                                  onClick={() => {
+                                    sounds.playOrderSubmit();
+                                    alert(`Closing position for ${symDisplay}`);
+                                  }}
                                   className="cb-table-btn close"
                                 >
                                   Market Close
@@ -314,7 +465,10 @@ export function PortfolioPanel() {
                             <td className="font-mono">{ord.quantity}</td>
                             <td>
                               <button
-                                onClick={() => alert(`Canceled order #${ord.order_id}`)}
+                                onClick={() => {
+                                  sounds.playClick();
+                                  alert(`Canceled order #${ord.order_id}`);
+                                }}
                                 className="cb-table-btn cancel"
                               >
                                 <XCircle size={13} /> Cancel
@@ -428,14 +582,14 @@ export function PortfolioPanel() {
         </div>
       )}
 
-      {/* Share PnL Card Modal */}
+      {/* Share Viral PnL Card Modal with Canvas PNG Download & Share to X */}
       {sharePos && (
         <div className="modal-overlay" onClick={() => setSharePos(null)}>
           <div className="modal-card" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
               <div className="modal-title-group">
                 <Share2 size={18} className="text-cyan" />
-                <h3>Share Trade Result</h3>
+                <h3>Share Trade Flex (Viral PnL Poster)</h3>
               </div>
               <button onClick={() => setSharePos(null)} className="modal-close-btn">
                 <X size={18} />
@@ -443,7 +597,7 @@ export function PortfolioPanel() {
             </div>
 
             <div className="modal-body">
-              {/* Branded Graphic PnL Poster */}
+              {/* Branded Graphic PnL Poster Preview */}
               <div className="share-pnl-poster">
                 <div className="poster-header">
                   <VerichainLogo size={26} />
@@ -476,10 +630,23 @@ export function PortfolioPanel() {
                 </div>
               </div>
 
-              <button onClick={handleCopyShare} className="modal-submit-btn">
-                {copiedPnL ? <Check size={16} /> : <Copy size={16} />}
-                <span>{copiedPnL ? 'Copied to Clipboard!' : 'Copy Share Card'}</span>
-              </button>
+              {/* Action Buttons: Download PNG, Share to X, Copy Summary */}
+              <div className="cb-share-actions-grid">
+                <button onClick={handleDownloadPNG} className="hero-primary-btn" style={{ flex: 1, justifyContent: 'center' }}>
+                  <Download size={15} />
+                  <span>Download PNG</span>
+                </button>
+
+                <button onClick={handleShareToTwitter} className="cb-twitter-btn" style={{ flex: 1, justifyContent: 'center' }}>
+                  <Twitter size={15} />
+                  <span>Share to X</span>
+                </button>
+
+                <button onClick={handleCopyShare} className="hero-secondary-btn" style={{ flex: 1, justifyContent: 'center' }}>
+                  {copiedPnL ? <Check size={15} className="text-green" /> : <Copy size={15} />}
+                  <span>{copiedPnL ? 'Copied!' : 'Copy'}</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>

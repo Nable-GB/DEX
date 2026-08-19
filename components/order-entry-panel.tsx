@@ -7,6 +7,7 @@ import { MarketInfo } from './market-header';
 import { TestnetSafeguardModal, OrderPreviewDetails } from './testnet-safeguard-modal';
 import { CryptoIcon } from './crypto-icons';
 import { ChevronDown, Zap, ShieldCheck, Check, Sparkles, SlidersHorizontal, Info, AlertTriangle, Shield } from 'lucide-react';
+import { sounds } from '@/lib/sound-effects';
 
 interface OrderEntryPanelProps {
   market: MarketInfo;
@@ -67,6 +68,7 @@ export function OrderEntryPanel({ market, selectedPrice }: OrderEntryPanelProps)
 
   // Set size from quick percentage buttons
   const handleQuickPercent = (percent: number) => {
+    sounds.playClick();
     if (availableUSDC > 0 && activePrice > 0) {
       const purchasingPower = availableUSDC * leverage;
       const targetNotional = (purchasingPower * percent) / 100;
@@ -77,6 +79,7 @@ export function OrderEntryPanel({ market, selectedPrice }: OrderEntryPanelProps)
   };
 
   const handleConnectWallet = () => {
+    sounds.playClick();
     if (typeof window !== 'undefined' && (window as any).ethereum) {
       (window as any).ethereum.request({ method: 'eth_requestAccounts' }).then((accs: string[]) => {
         if (accs && accs[0]) {
@@ -101,6 +104,7 @@ export function OrderEntryPanel({ market, selectedPrice }: OrderEntryPanelProps)
       alert('Please enter a valid amount.');
       return;
     }
+    sounds.playOrderSubmit();
     setIsSafeguardOpen(true);
   };
 
@@ -111,6 +115,7 @@ export function OrderEntryPanel({ market, selectedPrice }: OrderEntryPanelProps)
       await new Promise((resolve) => setTimeout(resolve, 700));
       const tpSlNote = enableTPSL ? ` with TP ($${tpPrice}) / SL ($${slPrice})` : '';
       setSubmitMessage(`🎉 ${side} ${numSize} ${market.base}${tpSlNote} submitted successfully!`);
+      sounds.playSuccess();
       setIsSafeguardOpen(false);
       setSizeInput('');
     } catch (err: any) {

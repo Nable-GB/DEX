@@ -11,9 +11,9 @@ import { SaasProductsView } from './saas-products-view';
 import { SaasPricingView } from './saas-pricing-view';
 import { SaasOnboardingModal } from './saas-onboarding-modal';
 import { CommandPalette } from './command-palette';
-import { CryptoIcon } from './crypto-icons';
-import { BarChart2, BookOpen, Layers, Send, Sparkles, ShieldCheck, Wifi, Search, Command } from 'lucide-react';
+import { BarChart2, BookOpen, Layers, Send, Sparkles, ShieldCheck, Wifi, Search, Command, Volume2, VolumeX } from 'lucide-react';
 import { VerichainLogo } from './verichain-logo';
+import { sounds } from '@/lib/sound-effects';
 
 export type MainNavView = 'trade' | 'portfolio' | 'products' | 'pricing';
 type MobileViewTab = 'chart' | 'book' | 'trade' | 'portfolio';
@@ -23,6 +23,7 @@ export function TradingWorkspace() {
   const [selectedMarket, setSelectedMarket] = useState<MarketInfo>(DEFAULT_MARKETS[0]);
   const [selectedPrice, setSelectedPrice] = useState<number | null>(null);
   const [mobileTab, setMobileTab] = useState<MobileViewTab>('chart');
+  const [isMuted, setIsMuted] = useState<boolean>(false);
 
   // Command Palette State
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState<boolean>(false);
@@ -30,6 +31,15 @@ export function TradingWorkspace() {
   // SaaS Onboarding Modal State
   const [isOnboardingOpen, setIsOnboardingOpen] = useState<boolean>(false);
   const [onboardingProductKey, setOnboardingProductKey] = useState<string>('whitelabel-dex');
+
+  useEffect(() => {
+    setIsMuted(sounds.getMuted());
+  }, []);
+
+  const handleToggleSound = () => {
+    const nextMuted = sounds.toggleMute();
+    setIsMuted(nextMuted);
+  };
 
   // Sync hash if present in URL
   useEffect(() => {
@@ -59,6 +69,7 @@ export function TradingWorkspace() {
   }, []);
 
   const handlePriceSelect = (price: number) => {
+    sounds.playClick();
     setSelectedPrice(price);
     if (typeof window !== 'undefined' && window.innerWidth <= 900) {
       setMobileTab('trade');
@@ -66,16 +77,19 @@ export function TradingWorkspace() {
   };
 
   const handleOpenOnboarding = (productKey = 'whitelabel-dex') => {
+    sounds.playClick();
     setOnboardingProductKey(productKey);
     setIsOnboardingOpen(true);
   };
 
   const handleSelectMarket = (m: MarketInfo) => {
+    sounds.playTab();
     setSelectedMarket(m);
     setSelectedPrice(null);
   };
 
   const handleNavigateView = (view: 'trade' | 'products' | 'pricing') => {
+    sounds.playTab();
     setActiveView(view);
     if (typeof window !== 'undefined') {
       window.location.hash = view;
@@ -120,9 +134,22 @@ export function TradingWorkspace() {
         </div>
 
         <div className="cb-nav-right">
+          {/* Sound FX Toggle Button */}
+          <button
+            onClick={handleToggleSound}
+            className="cb-sound-toggle-btn"
+            title={isMuted ? 'Sound FX: Muted' : 'Sound FX: Active'}
+          >
+            {isMuted ? <VolumeX size={14} className="text-muted" /> : <Volume2 size={14} className="text-green" />}
+            <span className="cb-sound-text">{isMuted ? 'Muted' : 'Sound'}</span>
+          </button>
+
           {/* Quick Search Shortcut */}
           <button
-            onClick={() => setIsCommandPaletteOpen(true)}
+            onClick={() => {
+              sounds.playClick();
+              setIsCommandPaletteOpen(true);
+            }}
             className="cb-nav-search-btn"
             title="Search markets and actions (⌘K)"
           >
@@ -132,7 +159,10 @@ export function TradingWorkspace() {
           </button>
 
           <button
-            onClick={() => handleOpenOnboarding('whitelabel-dex')}
+            onClick={() => {
+              sounds.playClick();
+              handleOpenOnboarding('whitelabel-dex');
+            }}
             className="cb-demo-btn"
             title="Book a B2B SaaS Demo"
           >
