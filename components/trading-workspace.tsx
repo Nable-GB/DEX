@@ -144,20 +144,6 @@ export function TradingWorkspace() {
             <span className="cb-sound-text">{isMuted ? 'Muted' : 'Sound'}</span>
           </button>
 
-          {/* Quick Search Shortcut */}
-          <button
-            onClick={() => {
-              sounds.playClick();
-              setIsCommandPaletteOpen(true);
-            }}
-            className="cb-nav-search-btn"
-            title="Search markets and actions (⌘K)"
-          >
-            <Search size={14} className="text-muted" />
-            <span>Search...</span>
-            <kbd className="cb-kbd-badge">⌘K</kbd>
-          </button>
-
           <button
             onClick={() => {
               sounds.playClick();

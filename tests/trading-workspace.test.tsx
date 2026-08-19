@@ -68,8 +68,9 @@ describe('Trading Workspace (Coinbase Design System & Pro Features)', () => {
   it('opens Command Palette via shortcut button and filters markets', () => {
     renderWorkspace();
 
-    const searchBtn = screen.getByRole('button', { name: /Search\.\.\./i });
-    fireEvent.click(searchBtn);
+    const searchBtns = screen.getAllByTitle(/Search markets/i);
+    expect(searchBtns.length).toBeGreaterThan(0);
+    fireEvent.click(searchBtns[0]);
 
     expect(screen.getByPlaceholderText(/Search markets, pairs, or actions/i)).toBeInTheDocument();
   });
