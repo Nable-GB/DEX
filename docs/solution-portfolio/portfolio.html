@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=2480, initial-scale=1" />
+  <title>Digital Product Profiles - Verichain, LART, RealSun</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      font-synthesis: none;
+      --paper-w: 2480px;
+      --paper-h: 3508px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: var(--paper-w);
+      background: #05070a;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    body.capture { height: var(--paper-h); overflow: hidden; }
+    body.capture .page { display: none; }
+    body.capture.capture-1 .page:nth-of-type(1),
+    body.capture.capture-2 .page:nth-of-type(2),
+    body.capture.capture-3 .page:nth-of-type(3) { display: block; }
+
+    .page {
+      --accent: #27b7ff;
+      --accent-soft: rgba(39, 183, 255, 0.18);
+      --accent-line: rgba(80, 196, 255, 0.32);
+      --paper: #080d14;
+      --paper-2: #0e1621;
+      --ink: #f5f7fb;
+      --muted: #aeb7c5;
+      --quiet: #758092;
+      position: relative;
+      width: var(--paper-w);
+      height: var(--paper-h);
+      overflow: hidden;
+      padding: 112px 132px 104px;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 92% 6%, var(--accent-soft), transparent 31%),
+        linear-gradient(145deg, var(--paper), #06090e 68%, var(--paper-2));
+      page-break-after: always;
+    }
+
+    .page::before {
+      content: "";
+      position: absolute;
+      inset: 42px;
+      border: 1px solid rgba(255,255,255,0.08);
+      pointer-events: none;
+    }
+
+    .page::after {
+      content: "";
+      position: absolute;
+      width: 1020px;
+      height: 1020px;
+      right: -500px;
+      bottom: -520px;
+      border-radius: 50%;
+      border: 1px solid var(--accent-line);
+      box-shadow: 0 0 0 96px rgba(255,255,255,0.012), 0 0 0 190px rgba(255,255,255,0.008);
+      pointer-events: none;
+    }
+
+    .page-lart {
+      --accent: #8e72ff;
+      --accent-soft: rgba(127, 89, 255, 0.18);
+      --accent-line: rgba(100, 214, 255, 0.30);
+      --paper: #070a16;
+      --paper-2: #120a20;
+    }
+
+    .page-realsun {
+      --accent: #d1ad7d;
+      --accent-soft: rgba(201, 168, 129, 0.18);
+      --accent-line: rgba(209, 173, 125, 0.34);
+      --paper: #080807;
+      --paper-2: #12100c;
+      --muted: #c5beb3;
+      --quiet: #898278;
+    }
+
+    .topbar {
+      position: relative;
+      z-index: 2;
+      height: 92px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255,255,255,0.11);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      color: #fff;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      font-size: 31px;
+    }
+
+    .brand small {
+      display: block;
+      margin-top: 7px;
+      color: var(--quiet);
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+    }
+
+    .brand-mark {
+      width: 68px;
+      height: 68px;
+      flex: 0 0 68px;
+    }
+
+    .brand-verichain strong span:last-child { color: var(--accent); }
+
+    .brand-lart .brand-mark,
+    .brand-realsun .brand-mark {
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(255,255,255,0.35);
+      border-radius: 50%;
+      font-size: 24px;
+      font-weight: 500;
+      font-style: italic;
+      letter-spacing: 0;
+      background: rgba(255,255,255,0.025);
+    }
+
+    .brand-lart .brand-mark {
+      border-radius: 18px;
+      border-color: rgba(112, 211, 255, 0.45);
+      color: #8bdfff;
+      box-shadow: inset 0 0 30px rgba(129, 87, 255, 0.16);
+      font-style: normal;
+      font-size: 19px;
+      letter-spacing: 0.08em;
+    }
+
+    .brand-mark.brand-image {
+      padding: 0;
+      overflow: hidden;
+      background: #000;
+    }
+
+    .brand-mark.brand-image img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+    }
+
+    .brand-lart .brand-mark.brand-image { border-radius: 50%; }
+
+    .brand-realsun .brand-mark.brand-image {
+      border: 1px solid rgba(209, 173, 125, 0.34);
+      border-radius: 16px;
+    }
+
+    .brand-realsun .brand-mark.brand-image img { object-fit: contain; }
+
+    .page-index {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.12em;
+    }
+
+    .page-index strong { font-size: 34px; font-weight: 500; color: #fff; }
+    .page-index span { font-size: 17px; color: var(--quiet); }
+
+    .hero {
+      position: relative;
+      z-index: 1;
+      height: 1388px;
+      margin-top: 72px;
+      overflow: hidden;
+      border-radius: 52px;
+      border: 1px solid rgba(255,255,255,0.13);
+      background-color: #080b10;
+      box-shadow: 0 50px 120px rgba(0,0,0,0.34);
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: var(--hero-image);
+      background-position: center;
+      background-size: cover;
+      filter: saturate(0.92) contrast(1.03);
+      transform: scale(1.01);
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, rgba(3,6,10,0.97) 0%, rgba(3,6,10,0.82) 34%, rgba(3,6,10,0.16) 72%, rgba(3,6,10,0.06) 100%),
+        linear-gradient(0deg, rgba(3,6,10,0.65), transparent 42%);
+    }
+
+    .hero-content {
+      position: absolute;
+      z-index: 2;
+      left: 102px;
+      top: 96px;
+      bottom: 102px;
+      width: 1160px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .eyebrow,
+    .section-label,
+    .mini-label {
+      color: var(--accent);
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      max-width: 1140px;
+      margin: 0;
+      font-size: 120px;
+      line-height: 0.98;
+      letter-spacing: -0.055em;
+      font-weight: 560;
+    }
+
+    .hero-copy {
+      max-width: 1020px;
+      margin: 0;
+      color: #d7dee8;
+      font-size: 39px;
+      line-height: 1.42;
+      letter-spacing: -0.012em;
+    }
+
+    .hero-rule {
+      width: 138px;
+      height: 4px;
+      margin-bottom: 40px;
+      background: var(--accent);
+      box-shadow: 0 0 24px var(--accent-soft);
+    }
+
+    .body-grid {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 0.82fr 1.42fr;
+      gap: 86px;
+      margin-top: 92px;
+    }
+
+    .narrative {
+      padding: 12px 34px 0 4px;
+    }
+
+    .narrative h2 {
+      margin: 35px 0 26px;
+      font-size: 52px;
+      line-height: 1.11;
+      letter-spacing: -0.035em;
+      font-weight: 520;
+    }
+
+    .narrative p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 32px;
+      line-height: 1.55;
+    }
+
+    .signal-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 42px;
+    }
+
+    .signal-list span {
+      padding: 14px 20px 15px;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 999px;
+      color: #dce2eb;
+      background: rgba(255,255,255,0.035);
+      font-size: 21px;
+      font-weight: 650;
+      letter-spacing: 0.10em;
+      text-transform: uppercase;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 26px;
+    }
+
+    .cards.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+    .card {
+      min-height: 430px;
+      padding: 42px 38px 38px;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 32px;
+      background: linear-gradient(145deg, rgba(255,255,255,0.070), rgba(255,255,255,0.025));
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
+    }
+
+    .card-no {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 52px;
+      height: 52px;
+      border: 1px solid var(--accent-line);
+      border-radius: 50%;
+      color: var(--accent);
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .card h3 {
+      margin: 32px 0 22px;
+      font-size: 40px;
+      line-height: 1.14;
+      letter-spacing: -0.025em;
+      font-weight: 550;
+    }
+
+    .card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 29px;
+      line-height: 1.48;
+    }
+
+    .product-lens {
+      position: relative;
+      z-index: 1;
+      height: 542px;
+      margin-top: 72px;
+      display: grid;
+      grid-template-columns: 0.63fr 1.37fr;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 38px;
+      background: rgba(255,255,255,0.035);
+    }
+
+    .lens-copy {
+      padding: 56px 58px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-right: 1px solid rgba(255,255,255,0.10);
+    }
+
+    .lens-copy h3 {
+      margin: 0;
+      max-width: 540px;
+      font-size: 43px;
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      font-weight: 520;
+    }
+
+    .lens-copy p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 28px;
+      line-height: 1.48;
+    }
+
+    .lens-image {
+      position: relative;
+      overflow: hidden;
+      background: #050609;
+    }
+
+    .lens-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
+    }
+
+    .lens-image::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      box-shadow: inset 38px 0 80px rgba(0,0,0,0.34);
+      pointer-events: none;
+    }
+
+    .page-lart .lens-image img { object-position: center 26%; }
+    .page-realsun .lens-image img { object-position: center 12%; }
+
+    .footer {
+      position: absolute;
+      z-index: 2;
+      left: 132px;
+      right: 132px;
+      bottom: 80px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--quiet);
+      font-size: 19px;
+      font-weight: 650;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    .footer-line {
+      width: 120px;
+      height: 2px;
+      margin-right: auto;
+      margin-left: 28px;
+      background: var(--accent-line);
+    }
+
+    @media print {
+      @page { margin: 0; size: 2480px 3508px; }
+      html, body { background: transparent; }
+    }
+  </style>
+</head>
+<body>
+  <section class="page page-verichain" data-document-role="page" data-label="Verichain" style="--hero-image: url('assets/verichain-hero-ai.png')">
+    <header class="topbar">
+      <div class="brand brand-verichain">
+        <svg class="brand-mark" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="vg1" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#0284c7"/><stop offset=".52" stop-color="#00d2ff"/><stop offset="1" stop-color="#7c3aed"/></linearGradient>
+            <linearGradient id="vg2" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#38bdf8"/><stop offset=".5" stop-color="#0284c7"/><stop offset="1" stop-color="#0f172a"/></linearGradient>
+          </defs>
+          <path d="M32 76C18 76 10 64 10 50s10-22 22-22c10 0 18 7 26 17L48 55c-5-6-10-13-16-13s-10 4-10 8c0 6 4 12 12 12 6 0 12-6 18-14l10 10C52 70 42 76 32 76Z" fill="url(#vg2)"/>
+          <path d="M68 24c14 0 22 12 22 26S80 72 68 72c-10 0-18-7-26-17l10-10c5 6 10 13 16 13s10-4 10-8c0-6-4-12-12-12-6 0-12 6-18 14L38 42c10-12 20-18 30-18Z" fill="url(#vg1)"/>
+          <path d="m70 12 22-2-2 22-8-8-18 18-8-8 18-18-4-4Z" fill="#44e8ff"/>
+        </svg>
+        <div><strong>VERI<span>CHAIN</span></strong><small>Digital-asset infrastructure</small></div>
+      </div>
+      <div class="page-index"><strong>01</strong><span>/ 03</span></div>
+    </header>
+
+    <div class="hero">
+      <div class="hero-content">
+        <div class="eyebrow">Product profile · Exchange infrastructure</div>
+        <div>
+          <div class="hero-rule"></div>
+          <h1>Institutional Digital-Asset Infrastructure</h1>
+        </div>
+        <p class="hero-copy">A modular exchange layer for teams that want to launch branded perpetual trading experiences without rebuilding the market interface from scratch.</p>
+      </div>
+    </div>
+
+    <div class="body-grid">
+      <div class="narrative">
+        <div class="section-label">The product system</div>
+        <h2>From complete exchange to embedded trading.</h2>
+        <p>Verichain packages professional trading UX into two deployment paths, giving digital-asset brands control over presentation while connecting to shared market infrastructure.</p>
+        <div class="signal-list"><span>Brand control</span><span>Self-custodial UX</span><span>Modular deployment</span><span>Shared liquidity</span></div>
+      </div>
+      <div class="cards">
+        <article class="card">
+          <div class="card-no">01</div>
+          <h3>Turnkey White-Label DEX</h3>
+          <p>A branded perpetual-trading environment with a configurable interface, custom-domain presence and wallet-native user journey.</p>
+        </article>
+        <article class="card">
+          <div class="card-no">02</div>
+          <h3>Trading Widget &amp; SDK</h3>
+          <p>Responsive React and HTML integration paths that bring focused trading capability into wallets, portals and DeFi products.</p>
+        </article>
+      </div>
+    </div>
+
+    <div class="product-lens">
+      <div class="lens-copy">
+        <div class="mini-label">Product lens</div>
+        <h3>Purpose-built market interaction.</h3>
+        <p>Markets, charting, order book and execution controls are organized into a single high-density workspace.</p>
+      </div>
+      <div class="lens-image"><img src="assets/verichain-product.png" alt="Verichain live trading workspace" /></div>
+    </div>
+
+    <footer class="footer"><span>Verichain</span><i class="footer-line"></i><span>Product profile · 2026</span></footer>
+  </section>
+
+  <section class="page page-lart" data-document-role="page" data-label="LART" style="--hero-image: url('assets/lart-hero-ai.png')">
+    <header class="topbar">
+      <div class="brand brand-lart">
+        <div class="brand-mark brand-image"><img src="assets/lart-logo.png" alt="LART logo" /></div>
+        <div><strong>LART</strong><small>Lost Tesla Art Car</small></div>
+      </div>
+      <div class="page-index"><strong>02</strong><span>/ 03</span></div>
+    </header>
+
+    <div class="hero">
+      <div class="hero-content">
+        <div class="eyebrow">Product profile · Digital culture</div>
+        <div>
+          <div class="hero-rule"></div>
+          <h1>Cultural Heritage Preserved On-Chain</h1>
+        </div>
+        <p class="hero-copy">LART transforms the story of the Lost Tesla Art Car into a durable digital collectible and marketplace experience - linking narrative, provenance and participation.</p>
+      </div>
+    </div>
+
+    <div class="body-grid">
+      <div class="narrative">
+        <div class="section-label">The product system</div>
+        <h2>A singular story, designed to endure.</h2>
+        <p>The physical artwork may be absent, but its narrative can remain discoverable. LART frames the archive as a living digital object rather than a static record.</p>
+        <div class="signal-list"><span>Digital provenance</span><span>BNB Smart Chain</span><span>Collectible culture</span><span>Wallet ownership</span></div>
+      </div>
+      <div class="cards three">
+        <article class="card">
+          <div class="card-no">01</div>
+          <h3>Living Archive</h3>
+          <p>A digital layer that carries the story, imagery and cultural context of the lost physical artwork forward.</p>
+        </article>
+        <article class="card">
+          <div class="card-no">02</div>
+          <h3>Mint &amp; Marketplace</h3>
+          <p>Wallet-connected discovery, primary minting, ownership history and secondary-market interaction.</p>
+        </article>
+        <article class="card">
+          <div class="card-no">03</div>
+          <h3>On-Chain Participation</h3>
+          <p>Collectible ownership and staking mechanics turn an archived story into an active digital ecosystem.</p>
+        </article>
+      </div>
+    </div>
+
+    <div class="product-lens">
+      <div class="lens-copy">
+        <div class="mini-label">Product lens</div>
+        <h3>Culture carried through a wallet-native experience.</h3>
+        <p>The marketplace presents the collection as an accessible mobile-first digital artifact.</p>
+      </div>
+      <div class="lens-image"><img src="assets/lart-product.png" alt="LART marketplace interface" /></div>
+    </div>
+
+    <footer class="footer"><span>LART</span><i class="footer-line"></i><span>Product profile · 2026</span></footer>
+  </section>
+
+  <section class="page page-realsun" data-document-role="page" data-label="RealSun" style="--hero-image: url('assets/realsun-hero-ai.png')">
+    <header class="topbar">
+      <div class="brand brand-realsun">
+        <div class="brand-mark brand-image"><img src="assets/realsun-logo.png" alt="RealSun logo" /></div>
+        <div><strong>REALSUN</strong><small>Solar intelligence platform</small></div>
+      </div>
+      <div class="page-index"><strong>03</strong><span>/ 03</span></div>
+    </header>
+
+    <div class="hero">
+      <div class="hero-content">
+        <div class="eyebrow">Product profile · Real-world infrastructure</div>
+        <div>
+          <div class="hero-rule"></div>
+          <h1>Real-World Solar Intelligence &amp; Digital Participation</h1>
+        </div>
+        <p class="hero-copy">A digital platform for exploring operational data, generation statistics and participation information connected to real solar power businesses in Korea.</p>
+      </div>
+    </div>
+
+    <div class="body-grid">
+      <div class="narrative">
+        <div class="section-label">The product system</div>
+        <h2>Physical energy infrastructure, made legible.</h2>
+        <p>RealSun connects plant information with a wallet-based digital layer, turning operational context into a product experience that can be explored, understood and monitored.</p>
+        <div class="signal-list"><span>Operational data</span><span>Solar assets</span><span>Wallet access</span><span>NFT layer</span></div>
+      </div>
+      <div class="cards three">
+        <article class="card">
+          <div class="card-no">01</div>
+          <h3>Operational Intelligence</h3>
+          <p>Plant profiles, generation statistics and performance context bring the underlying energy asset into view.</p>
+        </article>
+        <article class="card">
+          <div class="card-no">02</div>
+          <h3>Digital Participation</h3>
+          <p>An NFT-based participation layer links wallet interaction to the platform’s solar-asset information.</p>
+        </article>
+        <article class="card">
+          <div class="card-no">03</div>
+          <h3>Asset Context</h3>
+          <p>Project details, certifications and operating history support a more transparent view of real infrastructure.</p>
+        </article>
+      </div>
+    </div>
+
+    <div class="product-lens">
+      <div class="lens-copy">
+        <div class="mini-label">Product lens</div>
+        <h3>Data and digital access in one environment.</h3>
+        <p>The live interface combines the platform story with wallet access and structured solar-product information.</p>
+      </div>
+      <div class="lens-image"><img src="assets/realsun-product.png" alt="RealSun live platform interface" /></div>
+    </div>
+
+    <footer class="footer"><span>RealSun</span><i class="footer-line"></i><span>Product profile · 2026</span></footer>
+  </section>
+
+  <script>
+    const selected = new URLSearchParams(location.search).get('page');
+    if (selected && ['1', '2', '3'].includes(selected)) {
+      document.body.classList.add('capture', `capture-${selected}`);
+    }
+  </script>
+</body>
+</html>

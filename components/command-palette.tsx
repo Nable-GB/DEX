@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import { Search, Command, ArrowRight, Zap, TrendingUp, Layers, CreditCard, Sparkles, X, Filter } from 'lucide-react';
+import { Search, Command, ArrowRight, Zap, TrendingUp, Layers, X, Filter } from 'lucide-react';
 import { CryptoIcon } from './crypto-icons';
 import { DEFAULT_MARKETS, MarketInfo, MarketCategory } from './market-header';
 import { sounds } from '@/lib/sound-effects';
@@ -10,16 +10,12 @@ interface CommandPaletteProps {
   isOpen: boolean;
   onClose: () => void;
   onSelectMarket: (market: MarketInfo) => void;
-  onNavigate: (view: 'trade' | 'products' | 'pricing') => void;
-  onOpenOnboarding: () => void;
 }
 
 export function CommandPalette({
   isOpen,
   onClose,
   onSelectMarket,
-  onNavigate,
-  onOpenOnboarding,
 }: CommandPaletteProps) {
   const [query, setQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<MarketCategory>('All');
@@ -63,26 +59,13 @@ export function CommandPalette({
     return matchCategory && matchQuery;
   });
 
-  const navigationActions = [
-    { id: 'nav-trade', title: 'Open Trade Workspace', icon: TrendingUp, action: () => onNavigate('trade'), category: 'Navigation' },
-    { id: 'nav-products', title: 'View B2B SaaS Products', icon: Sparkles, action: () => onNavigate('products'), category: 'Navigation' },
-    { id: 'nav-pricing', title: 'Pricing & Revenue Calculator', icon: CreditCard, action: () => onNavigate('pricing'), category: 'Navigation' },
-    { id: 'nav-demo', title: 'Request White-Label Demo & API Key', icon: Zap, action: onOpenOnboarding, category: 'Actions' },
-  ].filter((item) => selectedCategory === 'All' && item.title.toLowerCase().includes(query.toLowerCase()));
-
-  const totalItems = filteredMarkets.length + navigationActions.length;
+  const totalItems = filteredMarkets.length;
 
   const handleSelect = (index: number) => {
     sounds.playClick();
     if (index < filteredMarkets.length) {
       onSelectMarket(filteredMarkets[index]);
       onClose();
-    } else {
-      const actionIndex = index - filteredMarkets.length;
-      if (navigationActions[actionIndex]) {
-        navigationActions[actionIndex].action();
-        onClose();
-      }
     }
   };
 
@@ -114,7 +97,7 @@ export function CommandPalette({
           <input
             ref={inputRef}
             type="text"
-            placeholder="Search 30+ perpetual markets, pairs, or actions (⌘K)..."
+            placeholder="Search 30+ perpetual markets (⌘K)..."
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
@@ -184,41 +167,9 @@ export function CommandPalette({
             </div>
           )}
 
-          {/* Navigation & Actions Section */}
-          {navigationActions.length > 0 && (
-            <div className="cb-command-group">
-              <div className="cb-command-group-title">Actions & Views</div>
-              {navigationActions.map((item, idx) => {
-                const globalIndex = filteredMarkets.length + idx;
-                const isSelected = selectedIndex === globalIndex;
-                const Icon = item.icon;
-                return (
-                  <div
-                    key={item.id}
-                    onClick={() => {
-                      sounds.playTab();
-                      item.action();
-                      onClose();
-                    }}
-                    className={`cb-command-item ${isSelected ? 'active' : ''}`}
-                    onMouseEnter={() => setSelectedIndex(globalIndex)}
-                  >
-                    <div className="cb-cmd-item-left">
-                      <div className="cb-cmd-icon-box">
-                        <Icon size={16} className="text-cyan" />
-                      </div>
-                      <span className="cb-cmd-action-title">{item.title}</span>
-                    </div>
-                    <ArrowRight size={14} className="text-muted" />
-                  </div>
-                );
-              })}
-            </div>
-          )}
-
           {totalItems === 0 && (
             <div className="cb-command-empty">
-              <span>No results found for &ldquo;{query}&rdquo;</span>
+              <span>No markets found for &ldquo;{query}&rdquo;</span>
             </div>
           )}
         </div>

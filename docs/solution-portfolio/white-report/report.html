@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=2480, initial-scale=1" />
+  <title>Digital Product Profiles - White Report</title>
+  <style>
+    :root { --ink:#14202b; --muted:#627181; --line:#dce3e8; --paper:#f7f8f6; --white:#fff; --accent:#1769ff; --accent2:#10b8d4; }
+    * { box-sizing:border-box; }
+    html,body { margin:0; width:2480px; min-height:3508px; background:#dfe4e7; font-family:"Segoe UI",Arial,sans-serif; color:var(--ink); }
+    body { overflow:hidden; }
+    .page { width:2480px; height:3508px; padding:120px 140px 105px; background:var(--paper); display:none; position:relative; overflow:hidden; }
+    .page.active { display:block; }
+    .page:before { content:""; position:absolute; inset:0; background:linear-gradient(90deg,transparent 139px,rgba(20,32,43,.06) 140px,transparent 141px),linear-gradient(0deg,transparent 104px,rgba(20,32,43,.06) 105px,transparent 106px); pointer-events:none; }
+    .topbar { height:92px; display:flex; align-items:center; justify-content:space-between; border-bottom:2px solid var(--ink); position:relative; z-index:2; }
+    .brand { display:flex; gap:26px; align-items:center; }
+    .logo-box { width:62px; height:62px; border-radius:16px; display:grid; place-items:center; overflow:hidden; background:#10161d; flex:0 0 auto; }
+    .logo-box img { width:100%; height:100%; object-fit:cover; }
+    .brand-name { font-size:28px; font-weight:750; letter-spacing:3px; }
+    .report-code { font-size:20px; letter-spacing:3px; color:var(--muted); text-transform:uppercase; }
+    .hero { margin-top:76px; display:grid; grid-template-columns:1.12fr .88fr; gap:90px; min-height:690px; }
+    .eyebrow { color:var(--accent); font-size:22px; font-weight:800; letter-spacing:5px; text-transform:uppercase; margin-bottom:30px; }
+    h1 { font-size:102px; line-height:.98; letter-spacing:-4px; margin:0 0 38px; max-width:1200px; font-weight:720; }
+    .lead { font-size:35px; line-height:1.45; color:#344455; max-width:1160px; margin:0 0 52px; }
+    .summary-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+    .summary-card { min-height:166px; background:var(--white); border:1px solid var(--line); padding:26px 28px; }
+    .summary-card b { display:block; color:var(--accent); font-size:15px; letter-spacing:3px; text-transform:uppercase; margin-bottom:15px; }
+    .summary-card span { font-size:23px; line-height:1.35; font-weight:650; }
+    .diagram-card { background:var(--white); border:1px solid var(--line); border-top:8px solid var(--accent); padding:38px; height:620px; position:relative; }
+    .kicker { font-size:16px; color:var(--muted); letter-spacing:3px; text-transform:uppercase; font-weight:800; }
+    .diagram-title { font-size:34px; margin:12px 0 34px; font-weight:750; }
+    .stack { display:grid; gap:14px; }
+    .stack-node { border:2px solid var(--line); min-height:100px; padding:22px 25px; display:flex; align-items:center; justify-content:space-between; font-size:23px; font-weight:700; background:#fbfcfd; }
+    .stack-node em { font-style:normal; color:var(--accent); font-size:17px; letter-spacing:2px; }
+    .core-node { border-color:var(--accent); background:color-mix(in srgb,var(--accent) 8%,white); }
+    .connector { height:21px; width:2px; background:var(--accent); margin:-14px auto; position:relative; z-index:3; }
+    .asset-flow { display:grid; grid-template-columns:1fr 46px 1fr 46px 1fr; align-items:stretch; margin-top:80px; }
+    .flow-node { border:2px solid var(--line); background:#fbfcfd; height:260px; padding:34px 25px; display:flex; flex-direction:column; justify-content:center; text-align:center; }
+    .flow-node .num { color:var(--accent); font-size:19px; letter-spacing:3px; font-weight:800; }
+    .flow-node strong { font-size:27px; line-height:1.22; margin:18px 0 12px; }
+    .flow-node small { color:var(--muted); font-size:18px; line-height:1.35; }
+    .arrow { align-self:center; height:2px; background:var(--accent); position:relative; }
+    .arrow:after { content:""; position:absolute; right:-1px; top:-7px; border-left:12px solid var(--accent); border-top:8px solid transparent; border-bottom:8px solid transparent; }
+    .section-head { display:flex; justify-content:space-between; align-items:end; margin:74px 0 24px; }
+    .section-head h2 { font-size:33px; margin:0; letter-spacing:-.5px; }
+    .section-head span { color:var(--muted); font-size:17px; letter-spacing:3px; text-transform:uppercase; }
+    .screen { height:800px; background:#e8edf0; border:1px solid var(--line); overflow:hidden; position:relative; }
+    .screen img { display:block; height:100%; object-fit:cover; object-position:left center; }
+    .screen.verichain img { width:150%; max-width:none; transform:translateX(-12%); }
+    .screen.lart img { width:132%; max-width:none; }
+    .screen.realsun img { width:300%; max-width:none; }
+    .screen-label { position:absolute; left:30px; bottom:26px; padding:15px 22px; background:rgba(255,255,255,.94); border-left:5px solid var(--accent); font-size:17px; letter-spacing:2px; font-weight:800; text-transform:uppercase; }
+    .lower { display:grid; grid-template-columns:1.15fr .85fr; gap:28px; margin-top:66px; }
+    .panel { background:var(--white); border:1px solid var(--line); padding:38px 40px; min-height:645px; }
+    .panel h2 { font-size:32px; margin:0 0 31px; }
+    .steps { display:grid; gap:18px; }
+    .step { display:grid; grid-template-columns:62px 1fr; gap:22px; align-items:start; border-top:1px solid var(--line); padding-top:20px; }
+    .step:first-child { border-top:0; padding-top:0; }
+    .step-num { width:50px; height:50px; border-radius:50%; background:var(--accent); color:white; display:grid; place-items:center; font-size:20px; font-weight:800; }
+    .step strong { font-size:24px; display:block; margin:3px 0 8px; }
+    .step p { font-size:19px; color:var(--muted); line-height:1.42; margin:0; }
+    .right-column { display:grid; grid-template-rows:.78fr 1.22fr; gap:28px; }
+    .uses { min-height:0; }
+    .use-tags { display:flex; flex-wrap:wrap; gap:13px; }
+    .tag { border:1px solid var(--line); background:#fbfcfd; padding:17px 20px; font-size:19px; font-weight:650; }
+    .chart { min-height:0; }
+    .chart-caption { font-size:14px; letter-spacing:2px; text-transform:uppercase; color:var(--accent); font-weight:850; margin-bottom:25px; }
+    .bars { display:grid; gap:22px; }
+    .bar-row { display:grid; grid-template-columns:190px 1fr 54px; gap:16px; align-items:center; font-size:18px; }
+    .track { height:18px; background:#e9eef1; position:relative; }
+    .fill { height:100%; width:var(--v); background:linear-gradient(90deg,var(--accent),var(--accent2)); }
+    .bar-row b { text-align:right; color:var(--accent); }
+    .lifecycle { margin-top:35px; }
+    .life-line { height:4px; background:var(--line); display:grid; grid-template-columns:repeat(4,1fr); align-items:center; }
+    .life-dot { width:22px; height:22px; border-radius:50%; background:var(--accent); border:5px solid white; outline:2px solid var(--accent); }
+    .life-labels { display:grid; grid-template-columns:repeat(4,1fr); margin-top:28px; gap:10px; }
+    .life-labels div { font-size:19px; font-weight:700; }
+    .donut-wrap { display:flex; gap:35px; align-items:center; }
+    .donut { width:180px; height:180px; border-radius:50%; background:conic-gradient(var(--accent) 0 35%,var(--accent2) 35% 60%,#7a68f0 60% 85%,#a7b6c4 85%); position:relative; flex:0 0 auto; }
+    .donut:after { content:"MODEL"; position:absolute; inset:42px; background:white; border-radius:50%; display:grid; place-items:center; font-size:13px; letter-spacing:2px; font-weight:800; color:var(--muted); }
+    .legend { display:grid; gap:12px; font-size:17px; }
+    .legend i { width:13px; height:13px; border-radius:50%; display:inline-block; margin-right:10px; background:var(--c); }
+    .footer { position:absolute; left:140px; right:140px; bottom:45px; border-top:1px solid var(--line); padding-top:24px; display:flex; justify-content:space-between; font-size:16px; color:var(--muted); letter-spacing:3px; text-transform:uppercase; }
+    .lart-page { --accent:#6d45e5; --accent2:#16b9d0; }
+    .sun-page { --accent:#aa751a; --accent2:#4b956b; }
+    .lart-page .logo-box { border-radius:50%; }
+    .sun-page .logo-box img { object-fit:contain; padding:5px; }
+    .sun-page .diagram-card { padding-top:34px; }
+  </style>
+</head>
+<body>
+  <main class="page" data-page="1">
+    <header class="topbar">
+      <div class="brand"><div class="logo-box"><svg viewBox="0 0 64 64" width="50" height="50"><defs><linearGradient id="vg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#20d3e8"/><stop offset="1" stop-color="#1769ff"/></linearGradient></defs><path fill="url(#vg)" d="M11 22c7-11 19-9 25-3 6-6 16-7 21 1 5 8-1 21-11 22-5 1-9-2-14-8-4 6-9 9-15 8C7 41 4 30 11 22Zm9 3c-4 0-6 4-4 8 2 4 7 3 11-2-2-4-4-6-7-6Zm24 0c-3 0-5 2-7 6 4 5 9 6 12 2 2-4-1-8-5-8Z"/></svg></div><span class="brand-name">VERICHAIN</span></div>
+      <div class="report-code">Product Report / 01</div>
+    </header>
+    <section class="hero">
+      <div>
+        <div class="eyebrow">Institutional-grade Web3 infrastructure</div>
+        <h1>Launch a branded trading experience.</h1>
+        <p class="lead">A modular platform for teams that want market access, wallet connectivity and a coherent interface under one product identity.</p>
+        <div class="summary-grid">
+          <div class="summary-card"><b>Product role</b><span>Trading infrastructure layer</span></div>
+          <div class="summary-card"><b>Experience</b><span>Brand-controlled interface</span></div>
+          <div class="summary-card"><b>Access</b><span>Wallet-first market entry</span></div>
+        </div>
+      </div>
+      <aside class="diagram-card">
+        <div class="kicker">Architecture view</div><div class="diagram-title">Modular product stack</div>
+        <div class="stack">
+          <div class="stack-node"><span>Brand Experience</span><em>UI / UX</em></div><div class="connector"></div>
+          <div class="stack-node"><span>Wallet & Identity</span><em>ACCESS</em></div><div class="connector"></div>
+          <div class="stack-node core-node"><span>Verichain Core</span><em>ORCHESTRATION</em></div><div class="connector"></div>
+          <div class="stack-node"><span>Markets & Networks</span><em>LIQUIDITY</em></div>
+        </div>
+      </aside>
+    </section>
+    <div class="section-head"><h2>Product Lens</h2><span>Live interface view</span></div>
+    <section class="screen verichain"><img src="../assets/verichain-product.png" alt="Verichain trading interface"/><div class="screen-label">Trading workspace</div></section>
+    <section class="lower">
+      <article class="panel"><h2>How It Works</h2><div class="steps">
+        <div class="step"><span class="step-num">1</span><div><strong>Configure Brand</strong><p>Apply identity, interface rules and product priorities to the customer-facing experience.</p></div></div>
+        <div class="step"><span class="step-num">2</span><div><strong>Integrate Market Access</strong><p>Connect wallet flows, supported networks and the market components required by the product.</p></div></div>
+        <div class="step"><span class="step-num">3</span><div><strong>Launch Trading Experience</strong><p>Deliver a unified workspace that can evolve with the brand and its community.</p></div></div>
+      </div></article>
+      <div class="right-column">
+        <article class="panel uses"><h2>Use Cases</h2><div class="use-tags"><span class="tag">Web3 Brands</span><span class="tag">Wallet Products</span><span class="tag">Digital Communities</span></div></article>
+        <article class="panel chart"><div class="chart-caption">Illustrative product model</div><h2>Capability emphasis</h2><div class="bars">
+          <div class="bar-row"><span>Brand Control</span><div class="track"><div class="fill" style="--v:94%"></div></div><b>94</b></div>
+          <div class="bar-row"><span>Integration Flexibility</span><div class="track"><div class="fill" style="--v:84%"></div></div><b>84</b></div>
+          <div class="bar-row"><span>Experience Coverage</span><div class="track"><div class="fill" style="--v:90%"></div></div><b>90</b></div>
+        </div></article>
+      </div>
+    </section>
+    <footer class="footer"><span>Digital Product Profile</span><span>01 / 03</span></footer>
+  </main>
+
+  <main class="page lart-page" data-page="2">
+    <header class="topbar">
+      <div class="brand"><div class="logo-box"><img src="../assets/lart-logo.png" alt="LART logo"/></div><span class="brand-name">LART</span></div>
+      <div class="report-code">Product Report / 02</div>
+    </header>
+    <section class="hero">
+      <div>
+        <div class="eyebrow">Story-led digital collectibles</div>
+        <h1>Turn cultural stories into digital artifacts.</h1>
+        <p class="lead">A collectible experience that connects narrative, wallet ownership and ongoing participation around a distinctive creative property.</p>
+        <div class="summary-grid">
+          <div class="summary-card"><b>Product role</b><span>Digital collectible platform</span></div>
+          <div class="summary-card"><b>Experience</b><span>Story-first discovery</span></div>
+          <div class="summary-card"><b>Ownership</b><span>Wallet-linked artifacts</span></div>
+        </div>
+      </div>
+      <aside class="diagram-card">
+        <div class="kicker">Lifecycle view</div><div class="diagram-title">Collectible journey</div>
+        <div class="lifecycle">
+          <div class="life-line"><i class="life-dot"></i><i class="life-dot"></i><i class="life-dot"></i><i class="life-dot"></i></div>
+          <div class="life-labels"><div>Discover</div><div>Connect</div><div>Acquire</div><div>Participate</div></div>
+        </div>
+        <div style="margin-top:78px;border-top:1px solid var(--line);padding-top:30px;color:var(--muted);font-size:21px;line-height:1.5">Narrative builds context. Wallet access establishes ownership. Participation extends the life of the collectible beyond the initial acquisition.</div>
+      </aside>
+    </section>
+    <div class="section-head"><h2>Product Lens</h2><span>Experience view / transaction panel omitted</span></div>
+    <section class="screen lart"><img src="../assets/lart-product.png" alt="LART collectible interface"/><div class="screen-label">Collectible story experience</div></section>
+    <section class="lower">
+      <article class="panel"><h2>How It Works</h2><div class="steps">
+        <div class="step"><span class="step-num">1</span><div><strong>Discover Story</strong><p>Enter through the creative narrative, artifact context and cultural significance.</p></div></div>
+        <div class="step"><span class="step-num">2</span><div><strong>Connect Wallet</strong><p>Use a wallet to establish access and an ownership-ready identity.</p></div></div>
+        <div class="step"><span class="step-num">3</span><div><strong>Mint or Acquire</strong><p>Add a digital artifact to the wallet through the product experience.</p></div></div>
+        <div class="step"><span class="step-num">4</span><div><strong>Hold, Trade or Participate</strong><p>Continue through collecting, community activity or secondary exchange.</p></div></div>
+      </div></article>
+      <div class="right-column">
+        <article class="panel uses"><h2>Use Cases</h2><div class="use-tags"><span class="tag">Collectors</span><span class="tag">Art Institutions</span><span class="tag">Digital-culture Communities</span></div></article>
+        <article class="panel chart"><div class="chart-caption">Illustrative product model</div><h2>Ecosystem composition</h2><div class="donut-wrap">
+          <div class="donut"></div><div class="legend"><span><i style="--c:var(--accent)"></i>Story 35%</span><span><i style="--c:var(--accent2)"></i>Ownership 25%</span><span><i style="--c:#7a68f0"></i>Marketplace 25%</span><span><i style="--c:#a7b6c4"></i>Participation 15%</span></div>
+        </div></article>
+      </div>
+    </section>
+    <footer class="footer"><span>Digital Product Profile</span><span>02 / 03</span></footer>
+  </main>
+
+  <main class="page sun-page" data-page="3">
+    <header class="topbar">
+      <div class="brand"><div class="logo-box"><img src="../assets/realsun-logo.png" alt="RealSun logo"/></div><span class="brand-name">REALSUN</span></div>
+      <div class="report-code">Product Report / 03</div>
+    </header>
+    <section class="hero">
+      <div>
+        <div class="eyebrow">Physical asset data access</div>
+        <h1>Connect solar operations with digital participation.</h1>
+        <p class="lead">An information platform that brings plant context, operating data and wallet-based access into one structured product environment.</p>
+        <div class="summary-grid">
+          <div class="summary-card"><b>Product role</b><span>Solar information platform</span></div>
+          <div class="summary-card"><b>Foundation</b><span>Physical operating assets</span></div>
+          <div class="summary-card"><b>Access</b><span>Data plus wallet layer</span></div>
+        </div>
+      </div>
+      <aside class="diagram-card">
+        <div class="kicker">Access flow</div><div class="diagram-title">From plant to participant</div>
+        <div class="asset-flow">
+          <div class="flow-node"><span class="num">01</span><strong>Physical Asset</strong><small>Solar plant context</small></div><div class="arrow"></div>
+          <div class="flow-node"><span class="num">02</span><strong>Operating Data</strong><small>Structured visibility</small></div><div class="arrow"></div>
+          <div class="flow-node"><span class="num">03</span><strong>Wallet Access</strong><small>Digital participation</small></div>
+        </div>
+      </aside>
+    </section>
+    <div class="section-head"><h2>Product Lens</h2><span>Platform view / token economy omitted</span></div>
+    <section class="screen realsun"><img src="../assets/realsun-product.png" alt="RealSun platform interface"/><div class="screen-label">Solar information platform</div></section>
+    <section class="lower">
+      <article class="panel"><h2>How It Works</h2><div class="steps">
+        <div class="step"><span class="step-num">1</span><div><strong>Explore Plant</strong><p>Review the physical project context and the role of the underlying solar operation.</p></div></div>
+        <div class="step"><span class="step-num">2</span><div><strong>Review Operating Data</strong><p>Move from project story to structured information about the active system.</p></div></div>
+        <div class="step"><span class="step-num">3</span><div><strong>Connect Wallet</strong><p>Use wallet access to establish a digital identity within the platform.</p></div></div>
+        <div class="step"><span class="step-num">4</span><div><strong>Access Digital Participation</strong><p>Enter the product layer that connects users with the asset and its information.</p></div></div>
+      </div></article>
+      <div class="right-column">
+        <article class="panel uses"><h2>Use Cases</h2><div class="use-tags"><span class="tag">Renewable-energy Operators</span><span class="tag">Asset Platforms</span><span class="tag">Digital Participants</span></div></article>
+        <article class="panel chart"><div class="chart-caption">Illustrative product model</div><h2>Data visibility emphasis</h2><div class="bars">
+          <div class="bar-row"><span>Plant Context</span><div class="track"><div class="fill" style="--v:92%"></div></div><b>92</b></div>
+          <div class="bar-row"><span>Operating Data</span><div class="track"><div class="fill" style="--v:82%"></div></div><b>82</b></div>
+          <div class="bar-row"><span>Wallet Access</span><div class="track"><div class="fill" style="--v:68%"></div></div><b>68</b></div>
+        </div></article>
+      </div>
+    </section>
+    <footer class="footer"><span>Digital Product Profile</span><span>03 / 03</span></footer>
+  </main>
+  <script>
+    const selected = Number(new URLSearchParams(location.search).get('page') || 1);
+    document.querySelector(`[data-page="${selected}"]`)?.classList.add('active');
+  </script>
+</body>
+</html>
