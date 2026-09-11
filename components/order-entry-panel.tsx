@@ -112,17 +112,24 @@ export function OrderEntryPanel({ market, selectedPrice }: OrderEntryPanelProps)
   const handleConnectWallet = async () => {
     sounds.playClick();
     try {
-      const [wallet] = await walletConnector.connect();
+      const [wallet] = await walletConnector.connect({ chainId: ARBITRUM_SEPOLIA });
       const address = wallet?.accounts[0]?.address;
-      const chain = wallet?.chains[0];
-      if (wallet && address && chain) {
+      const chain = wallet?.chains[0] ?? walletConnector.connectedChain;
+      if (wallet && address) {
+        const chainIdNum = chain?.id ? (typeof chain.id === 'string' ? parseInt(chain.id, 16) || Number(chain.id) : chain.id) : ARBITRUM_SEPOLIA;
         await account.setAddress(address, {
           provider: wallet.provider,
-          chain,
+          chain: {
+            id: chainIdNum || ARBITRUM_SEPOLIA,
+            namespace: 'evm' as any,
+          },
           wallet: { name: wallet.label },
         });
       }
     } catch (error) {
+      if (error && typeof error === 'object' && 'message' in error && (error.message === 'user reject' || (error as any).message?.includes('reject'))) {
+        return;
+      }
       setSubmitMessage(`Wallet connection failed: ${error instanceof Error ? error.message : 'Rejected'}`);
     }
   };

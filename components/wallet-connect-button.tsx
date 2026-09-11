@@ -20,17 +20,38 @@ export function WalletConnectButton() {
     const address = wallet?.accounts[0]?.address;
     const chain = connector.connectedChain ?? wallet?.chains[0];
     if (!wallet || !address || !chain || state.address === address) return;
-    account.setAddress(address, { provider: wallet.provider, chain, wallet: { name: wallet.label } });
+    const chainIdNum = typeof chain.id === 'string' ? parseInt(chain.id, 16) || Number(chain.id) : (chain.id ?? ARBITRUM_TESTNET_CHAINID);
+    account.setAddress(address, {
+      provider: wallet.provider,
+      chain: {
+        id: chainIdNum || ARBITRUM_TESTNET_CHAINID,
+        namespace: 'evm' as any,
+      },
+      wallet: { name: wallet.label },
+    });
   }, [account, connector.connectedChain, connector.wallet, state.address]);
 
   const connect = async () => {
     setMessage(null);
     try {
-      const [wallet] = await connector.connect();
+      const [wallet] = await connector.connect({ chainId: ARBITRUM_TESTNET_CHAINID });
       const address = wallet?.accounts[0]?.address;
-      const chain = wallet?.chains[0];
-      if (wallet && address && chain) await account.setAddress(address, { provider: wallet.provider, chain, wallet: { name: wallet.label } });
+      const chain = wallet?.chains[0] ?? connector.connectedChain;
+      if (wallet && address) {
+        const chainIdNum = chain?.id ? (typeof chain.id === 'string' ? parseInt(chain.id, 16) || Number(chain.id) : chain.id) : ARBITRUM_TESTNET_CHAINID;
+        await account.setAddress(address, {
+          provider: wallet.provider,
+          chain: {
+            id: chainIdNum || ARBITRUM_TESTNET_CHAINID,
+            namespace: 'evm' as any,
+          },
+          wallet: { name: wallet.label },
+        });
+      }
     } catch (error) {
+      if (error && typeof error === 'object' && 'message' in error && (error.message === 'user reject' || (error as any).message?.includes('reject'))) {
+        return;
+      }
       setMessage(error instanceof Error ? error.message : 'Wallet connection was rejected.');
     }
   };

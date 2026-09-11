@@ -12,34 +12,36 @@ interface OrderlyProviderWrapperProps {
 }
 
 export function OrderlyProviderWrapper({ children }: OrderlyProviderWrapperProps) {
-  const wallets = [injectedModule()];
-  if (dexConfig.reownProjectId) {
-    wallets.push(walletConnectModule({
-      projectId: dexConfig.reownProjectId,
-      requiredChains: [421614],
-      dappUrl: 'https://verichain-dex.vercel.app',
-    }) as ReturnType<typeof injectedModule>);
-  }
+  const evmInitial = React.useMemo(() => {
+    const wallets = [injectedModule()];
+    if (dexConfig.reownProjectId) {
+      wallets.push(walletConnectModule({
+        projectId: dexConfig.reownProjectId,
+        requiredChains: [421614],
+        dappUrl: typeof window !== 'undefined' ? window.location.origin : 'https://verichain-dex-neon.vercel.app',
+      }) as ReturnType<typeof injectedModule>);
+    }
+
+    return {
+      options: {
+        wallets,
+        chains: [{
+          id: '0x66eee',
+          token: 'ETH',
+          label: 'Arbitrum Sepolia',
+          rpcUrl: 'https://sepolia-rollup.arbitrum.io/rpc',
+        }],
+        appMetadata: {
+          name: dexConfig.brokerName,
+          description: 'Self-custodial perpetual futures on Orderly Testnet',
+          icon: '/favicon.ico',
+        },
+      },
+    };
+  }, []);
 
   return (
-    <WalletConnectorProvider
-      evmInitial={{
-        options: {
-          wallets,
-          chains: [{
-            id: '0x66eee',
-            token: 'ETH',
-            label: 'Arbitrum Sepolia',
-            rpcUrl: 'https://sepolia-rollup.arbitrum.io/rpc',
-          }],
-          appMetadata: {
-            name: dexConfig.brokerName,
-            description: 'Self-custodial perpetual futures on Orderly Testnet',
-            icon: '/favicon.ico',
-          },
-        },
-      }}
-    >
+    <WalletConnectorProvider evmInitial={evmInitial}>
       <OrderlyConfigProvider
         brokerId={dexConfig.brokerId}
         brokerName={dexConfig.brokerName}
