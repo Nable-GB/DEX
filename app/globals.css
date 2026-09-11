@@ -4046,3 +4046,446 @@ button:disabled { opacity: .5; cursor: not-allowed; }
     grid-template-columns: 1fr;
   }
 }
+
+/* ==========================================================================
+   REFERRAL & AFFILIATE FEATURE STYLES
+   ========================================================================== */
+
+/* Top Referral Welcome Banner */
+.cb-referral-banner {
+  background: linear-gradient(90deg, rgba(0, 82, 255, 0.22) 0%, rgba(56, 189, 248, 0.18) 100%);
+  border-bottom: 1px solid rgba(56, 189, 248, 0.3);
+  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  animation: fadeInDown 0.3s ease;
+}
+
+@keyframes fadeInDown {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.cb-ref-banner-content {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: #fff;
+}
+
+.cb-ref-icon-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 82, 255, 0.25);
+  border-radius: 6px;
+  padding: 4px;
+}
+
+.cb-ref-text-group b {
+  color: #38bdf8;
+  font-family: monospace;
+  background: rgba(0, 0, 0, 0.3);
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+.cb-ref-dismiss-btn {
+  background: none;
+  border: 0;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  transition: color 0.15s ease;
+}
+
+.cb-ref-dismiss-btn:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* Referral Dashboard Page */
+.cb-referral-page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.cb-ref-locked-card {
+  padding: 40px 24px;
+  text-align: center;
+}
+
+.cb-ref-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.cb-ref-stat-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-card);
+  border-radius: 12px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cb-stat-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.cb-stat-val {
+  font-size: 24px;
+  font-weight: 900;
+}
+
+.cb-stat-sub {
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.cb-ref-main-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+@media (max-width: 900px) {
+  .cb-ref-stats-grid {
+    grid-template-columns: 1fr;
+  }
+  .cb-ref-main-columns {
+    grid-template-columns: 1fr;
+  }
+}
+
+.cb-ref-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.cb-ref-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border-subtle);
+  padding-bottom: 12px;
+}
+
+.cb-ref-badge-live {
+  font-size: 10px;
+  font-weight: 800;
+  color: #10b981;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  padding: 2px 8px;
+  border-radius: 12px;
+}
+
+.cb-ref-active-content {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.cb-ref-row-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cb-ref-row-item label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.cb-ref-code-text {
+  font-size: 18px;
+  font-weight: 900;
+  color: #38bdf8;
+  letter-spacing: 0.08em;
+  background: rgba(0, 0, 0, 0.3);
+  padding: 6px 12px;
+  border-radius: 6px;
+}
+
+.cb-ref-url-text {
+  font-size: 12px;
+  color: #fff;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cb-ref-copy-btn {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  border-radius: 8px;
+  padding: 8px 12px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+
+.cb-ref-copy-btn:hover {
+  color: #fff;
+  background: var(--cb-blue);
+  border-color: var(--cb-blue);
+}
+
+.cb-ref-split-summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(0, 82, 255, 0.08);
+  border: 1px solid rgba(0, 82, 255, 0.25);
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 12px;
+  color: #fff;
+}
+
+.cb-ref-share-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.cb-btn-twitter-share,
+.cb-btn-qr-share {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  border: 0;
+  transition: all 0.15s ease;
+}
+
+.cb-btn-twitter-share {
+  background: #1d9bf0;
+  color: #fff;
+}
+
+.cb-btn-twitter-share:hover {
+  background: #1a8cd8;
+}
+
+.cb-btn-qr-share {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  color: #fff;
+}
+
+.cb-btn-qr-share:hover {
+  background: var(--bg-input);
+  border-color: var(--border-card);
+}
+
+/* Generator & Split Slider */
+.cb-ref-generator-box {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.cb-ref-gen-intro {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  margin: 0;
+}
+
+.cb-ref-slider-group {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cb-ref-slider-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: #fff;
+}
+
+.cb-ref-slider-labels b {
+  color: #38bdf8;
+}
+
+.cb-ref-slider-ticks {
+  display: flex;
+  justify-content: space-between;
+  font-size: 9px;
+  color: var(--text-muted);
+}
+
+.cb-ref-create-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  border-radius: 10px;
+}
+
+.cb-ref-status-msg {
+  font-size: 12px;
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.1);
+  border-radius: 6px;
+  padding: 8px 12px;
+  margin: 0;
+}
+
+/* Table Wrap */
+.cb-ref-history-table-wrap {
+  overflow-x: auto;
+}
+
+.cb-ref-empty {
+  padding: 40px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* Educational Guide Section */
+.cb-ref-guide-section {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-card);
+  border-radius: 14px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.cb-ref-guide-title {
+  font-size: 16px;
+  font-weight: 800;
+  color: #fff;
+  margin: 0;
+}
+
+.cb-ref-steps-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+@media (max-width: 800px) {
+  .cb-ref-steps-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.cb-ref-step-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  position: relative;
+}
+
+.cb-step-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--cb-blue);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cb-ref-step-card h4 {
+  font-size: 13px;
+  font-weight: 800;
+  color: #fff;
+  margin: 4px 0 0;
+}
+
+.cb-ref-step-card p {
+  font-size: 11px;
+  color: var(--text-secondary);
+  line-height: 1.4;
+  margin: 0;
+}
+
+/* QR Code Modal */
+.cb-qr-modal {
+  max-width: 360px;
+}
+
+.cb-qr-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 20px 0;
+  text-align: center;
+}
+
+.cb-qr-box {
+  background: #fff;
+  padding: 12px;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+.cb-qr-img {
+  display: block;
+}
+
+.cb-qr-code-pill {
+  font-size: 16px;
+  font-weight: 900;
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  padding: 4px 14px;
+  border-radius: 20px;
+  letter-spacing: 0.1em;
+}
+
+.cb-qr-desc {
+  font-size: 11px;
+  color: var(--text-secondary);
+  max-width: 260px;
+  margin: 0;
+}
+

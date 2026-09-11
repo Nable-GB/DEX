@@ -6,13 +6,15 @@ import { Menu, Wifi, X } from 'lucide-react';
 import { useState } from 'react';
 import { VerichainLogo } from './verichain-logo';
 import { WalletConnectButton } from './wallet-connect-button';
+import { ReferralBanner } from './referral-banner';
 import { dexConfig } from '@/lib/dex/config';
 
 const NAVIGATION = [
   { href: '/trade/PERP_BTC_USDC', label: 'Trade', match: '/trade' },
-  { href: '/portfolio', label: 'Portfolio', match: '/portfolio' },
   { href: '/markets', label: 'Markets', match: '/markets' },
   { href: '/leaderboard', label: 'Leaderboard', match: '/leaderboard' },
+  { href: '/referrals', label: 'Referrals', match: '/referrals' },
+  { href: '/portfolio', label: 'Portfolio', match: '/portfolio' },
   { href: '/rewards', label: 'Rewards', match: '/rewards' },
   { href: '/swap', label: 'Swap', match: '/swap' },
 ] as const;
@@ -27,6 +29,7 @@ export function DexShell({ children }: { children: React.ReactNode }) {
         <span className="cb-live-pulse-dot" />
         <span>ORDERLY TESTNET · ARBITRUM SEPOLIA · ZERO REAL FUNDS AT RISK</span>
       </div>
+      <ReferralBanner />
       {!dexConfig.isConfigured && (
         <div className="dex-config-warning" role="status">
           Preview configuration: set a registered broker ID and Reown project ID before production.

@@ -32,7 +32,7 @@ The wallet-gated account surface for positions, orders, assets, histories, fees,
 Broker-scoped Orderly rankings for the configured Verichain broker ID, aggregated by wallet address.
 
 **Referral Program**
-Orderly referral eligibility, codes, binding, rebate split and activity under the configured broker policy.
+Orderly referral eligibility, custom codes, automatic query-parameter capture and binding (`?ref=CODE`), configurable rebate splits (referrer/referee percentage slider), and commission analytics under the configured broker policy. A dedicated `/referrals` surface provides link generation, 1-click copy, QR code, Share to X, and daily activity tracking.
 
 **Trading Rewards**
 Orderly epoch estimates, history and claim availability. Verichain never invents reward eligibility.
