@@ -25,7 +25,7 @@ def main():
         pages.append(cover)
         for i,lang in enumerate(LANGS,1):
             png=TMP/f'{filename}-{i:02d}.png'
-            url=f'{(ROOT/"emerging-businesses.html").as_uri()}?business={key}&lang={lang}'
+            url=f'{(ROOT/"emerging-businesses-v2.html").as_uri()}?business={key}&lang={lang}'
             subprocess.run([cli,'screenshot','--browser','chromium','--viewport-size','2480,3508','--wait-for-timeout','450','--timeout','30000',url,str(png)],check=True)
             with Image.open(png) as image:
                 if image.size!=SIZE: raise ValueError(image.size)

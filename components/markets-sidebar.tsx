@@ -26,7 +26,7 @@ export function MarketsSidebar({
 }: MarketsSidebarProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState<MarketCategory | 'Favorites'>('All');
-  const [favorites, setFavorites] = useState<string[]>(['PERP_BTC_USDC', 'PERP_ETH_USDC', 'PERP_SOL_USDC']);
+  const [favorites, setFavorites] = useState<string[]>([]);
   const [sortField, setSortField] = useState<SortField>('volume24h');
   const [sortOrder, setSortOrder] = useState<SortOrder>('desc');
 
@@ -100,7 +100,7 @@ export function MarketsSidebar({
       });
   }, [markets, activeCategory, favorites, searchQuery, sortField, sortOrder]);
 
-  const categories: (MarketCategory | 'Favorites')[] = ['Favorites', 'All', 'L1', 'Layer2', 'Meme', 'AI', 'DeFi'];
+  const categories: (MarketCategory | 'Favorites')[] = ['Favorites', 'All', 'Crypto', 'RWA', 'New'];
 
   if (isCollapsed) {
     return (
@@ -179,7 +179,7 @@ export function MarketsSidebar({
               }}
               className={`cb-side-cat-pill ${isActive ? 'active' : ''} ${isFav ? 'fav-pill' : ''}`}
             >
-              {isFav ? <Star size={11} className={isActive ? 'text-yellow fill-yellow' : ''} /> : cat === 'Layer2' ? 'L2' : cat === 'AI' ? 'AI' : cat}
+              {isFav ? <Star size={11} className={isActive ? 'text-yellow fill-yellow' : ''} /> : cat}
             </button>
           );
         })}

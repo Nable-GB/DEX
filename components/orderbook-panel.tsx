@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useMemo, useEffect, useRef } from 'react';
-import { useOrderbookStream } from '@orderly.network/hooks';
+import { useMarketTradeStream, useOrderbookStream } from '@orderly.network/hooks';
 import { CryptoIcon } from './crypto-icons';
 import { ChevronDown, BarChart3, Activity } from 'lucide-react';
 import { sounds } from '@/lib/sound-effects';
@@ -33,8 +33,9 @@ export function OrderbookPanel({ symbol, currentPrice, onSelectPrice }: Orderboo
     }
   }, [currentPrice]);
 
-  const orderbookTuple = useOrderbookStream(symbol, undefined, { level: 10 });
+  const orderbookTuple = useOrderbookStream(symbol, undefined, { level: 10, padding: false });
   const data = Array.isArray(orderbookTuple) ? orderbookTuple[0] : orderbookTuple;
+  const tradeStream = useMarketTradeStream(symbol, { limit: 40 });
 
   const baseSymbol = symbol.replace('PERP_', '').split('_')[0] || 'ETH';
 
@@ -43,9 +44,6 @@ export function OrderbookPanel({ symbol, currentPrice, onSelectPrice }: Orderboo
     let rawAsks: { price: number; qty: number }[] = [];
     let rawBids: { price: number; qty: number }[] = [];
 
-    const safePrice = Number(currentPrice) > 0 ? Number(currentPrice) : 100;
-    const step = safePrice * 0.00028;
-
     // Check if Orderly stream returned valid numeric levels
     if (data?.asks && Array.isArray(data.asks) && data.asks.length > 0) {
       rawAsks = data.asks
@@ -53,23 +51,9 @@ export function OrderbookPanel({ symbol, currentPrice, onSelectPrice }: Orderboo
         .slice(0, 8)
         .map((item: any) => ({
           price: Number(item[0] ?? item.price),
-          qty: Number(item[1] ?? item.quantity ?? item.size ?? 1.2),
+          qty: Number(item[1] ?? item.quantity ?? item.size),
         }))
         .filter((item) => !isNaN(item.price) && item.price > 0 && !isNaN(item.qty));
-    }
-
-    if (rawAsks.length < 8) {
-      const generatedAsks = [
-        { price: safePrice + step * 8, qty: 14.650 },
-        { price: safePrice + step * 7, qty: 11.200 },
-        { price: safePrice + step * 6, qty: 12.450 },
-        { price: safePrice + step * 5, qty: 8.320 },
-        { price: safePrice + step * 4, qty: 24.180 },
-        { price: safePrice + step * 3, qty: 5.620 },
-        { price: safePrice + step * 2, qty: 18.940 },
-        { price: safePrice + step * 1, qty: 7.150 },
-      ];
-      rawAsks = generatedAsks;
     }
 
     if (data?.bids && Array.isArray(data.bids) && data.bids.length > 0) {
@@ -78,23 +62,9 @@ export function OrderbookPanel({ symbol, currentPrice, onSelectPrice }: Orderboo
         .slice(0, 8)
         .map((item: any) => ({
           price: Number(item[0] ?? item.price),
-          qty: Number(item[1] ?? item.quantity ?? item.size ?? 1.2),
+          qty: Number(item[1] ?? item.quantity ?? item.size),
         }))
         .filter((item) => !isNaN(item.price) && item.price > 0 && !isNaN(item.qty));
-    }
-
-    if (rawBids.length < 8) {
-      const generatedBids = [
-        { price: safePrice - step * 1, qty: 3.420 },
-        { price: safePrice - step * 2, qty: 8.910 },
-        { price: safePrice - step * 3, qty: 15.340 },
-        { price: safePrice - step * 4, qty: 6.250 },
-        { price: safePrice - step * 5, qty: 22.800 },
-        { price: safePrice - step * 6, qty: 11.450 },
-        { price: safePrice - step * 7, qty: 31.200 },
-        { price: safePrice - step * 8, qty: 19.500 },
-      ];
-      rawBids = generatedBids;
     }
 
     let askCum = 0;
@@ -112,23 +82,20 @@ export function OrderbookPanel({ symbol, currentPrice, onSelectPrice }: Orderboo
     return { asks: computedAsks, bids: computedBids };
   }, [data, currentPrice]);
 
-  const maxAskTotal = asks.length > 0 ? asks[asks.length - 1].total : 1;
-  const maxBidTotal = bids.length > 0 ? bids[bids.length - 1].total : 1;
+  const maxAskTotal = asks.length > 0 ? asks[asks.length - 1].total : 0;
+  const maxBidTotal = bids.length > 0 ? bids[bids.length - 1].total : 0;
   const totalVolumeInDepth = maxAskTotal + maxBidTotal;
-  const bidRatio = Math.round((maxBidTotal / totalVolumeInDepth) * 100);
+  const bidRatio = totalVolumeInDepth > 0 ? Math.round((maxBidTotal / totalVolumeInDepth) * 100) : 0;
   const askRatio = 100 - bidRatio;
-  const spread = asks.length > 0 && bids.length > 0 ? Math.abs(asks[0].price - bids[0].price) : currentPrice * 0.0001;
+  const spread = asks.length > 0 && bids.length > 0 ? Math.abs(asks[0].price - bids[0].price) : 0;
 
-  const recentTrades = useMemo(() => [
-    { id: 1, price: currentPrice + currentPrice * 0.0002, size: 1.452, time: '17:15:42', side: 'buy' },
-    { id: 2, price: currentPrice, size: 0.825, time: '17:15:39', side: 'sell' },
-    { id: 3, price: currentPrice - currentPrice * 0.0003, size: 4.120, time: '17:15:35', side: 'sell' },
-    { id: 4, price: currentPrice + currentPrice * 0.0004, size: 0.150, time: '17:15:28', side: 'buy' },
-    { id: 5, price: currentPrice + currentPrice * 0.0001, size: 2.890, time: '17:15:22', side: 'buy' },
-    { id: 6, price: currentPrice - currentPrice * 0.0002, size: 0.650, time: '17:15:15', side: 'sell' },
-    { id: 7, price: currentPrice + currentPrice * 0.0005, size: 3.120, time: '17:15:08', side: 'buy' },
-    { id: 8, price: currentPrice, size: 0.940, time: '17:15:01', side: 'buy' },
-  ], [currentPrice]);
+  const recentTrades = tradeStream.data.map((trade, index) => ({
+    id: `${trade.executed_timestamp}-${index}`,
+    price: Number(trade.executed_price),
+    size: Number(trade.executed_quantity),
+    time: new Date(trade.executed_timestamp).toLocaleTimeString(),
+    side: trade.side.toLowerCase(),
+  }));
 
   return (
     <div className="cb-orderbook-card">

@@ -3,19 +3,21 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Search, Command, ArrowRight, Zap, TrendingUp, Layers, X, Filter } from 'lucide-react';
 import { CryptoIcon } from './crypto-icons';
-import { DEFAULT_MARKETS, MarketInfo, MarketCategory } from './market-header';
+import { MarketInfo, MarketCategory } from './market-header';
 import { sounds } from '@/lib/sound-effects';
 
 interface CommandPaletteProps {
   isOpen: boolean;
   onClose: () => void;
   onSelectMarket: (market: MarketInfo) => void;
+  markets: MarketInfo[];
 }
 
 export function CommandPalette({
   isOpen,
   onClose,
   onSelectMarket,
+  markets,
 }: CommandPaletteProps) {
   const [query, setQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<MarketCategory>('All');
@@ -50,7 +52,7 @@ export function CommandPalette({
   if (!isOpen) return null;
 
   // Filter items
-  const filteredMarkets = DEFAULT_MARKETS.filter((m) => {
+  const filteredMarkets = markets.filter((m) => {
     const matchCategory = selectedCategory === 'All' || m.category === selectedCategory;
     const matchQuery =
       m.base.toLowerCase().includes(query.toLowerCase()) ||
@@ -82,7 +84,7 @@ export function CommandPalette({
     }
   };
 
-  const categories: MarketCategory[] = ['All', 'L1', 'Layer2', 'Meme', 'AI', 'DeFi'];
+  const categories: MarketCategory[] = ['All', 'Crypto', 'RWA', 'New'];
 
   return (
     <div className="cb-command-backdrop" onClick={onClose}>
@@ -122,7 +124,7 @@ export function CommandPalette({
               }}
               className={`cb-cmd-cat-btn ${selectedCategory === cat ? 'active' : ''}`}
             >
-              {cat === 'Layer2' ? 'Layer 2' : cat === 'AI' ? 'AI & DePIN' : cat}
+              {cat}
             </button>
           ))}
         </div>

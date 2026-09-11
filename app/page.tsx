@@ -1,13 +1,5 @@
-'use client';
-
-import dynamic from 'next/dynamic';
-
-const TradingWorkspace = dynamic(
-  () => import('@/components/trading-workspace').then((mod) => mod.TradingWorkspace),
-  { ssr: false }
-);
+import { redirect } from 'next/navigation';
 
 export default function Page() {
-  return <TradingWorkspace />;
+  redirect('/trade/PERP_BTC_USDC');
 }
-

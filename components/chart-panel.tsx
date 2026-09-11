@@ -5,6 +5,8 @@ import { Radio, Activity } from 'lucide-react';
 import { useTickerStream } from '@orderly.network/hooks';
 import type { IChartApi, ISeriesApi, CandlestickData, HistogramData, LineData, Time } from 'lightweight-charts';
 import { sounds } from '@/lib/sound-effects';
+import { normalizeKlines } from '@/lib/dex/klines';
+import { useOrderlyKlines } from '@/hooks/use-orderly-klines';
 
 interface ChartPanelProps {
   symbol: string;
@@ -50,58 +52,22 @@ export function ChartPanel({ symbol, currentPrice }: ChartPanelProps) {
   const ticker = useTickerStream(symbol);
   const livePrice = ticker?.mark_price ?? ticker?.['24h_close'] ?? currentPrice;
 
-  // Generate realistic historical candlestick & volume dataset for the timeframe
+  const { data: klinePayload, error: klineError, isLoading: klineLoading } = useOrderlyKlines(symbol, timeframe);
+
+  // Only live Orderly history is rendered. Missing history remains an explicit empty state.
   const initialChartData = useMemo(() => {
-    const candles: CandlestickData<Time>[] = [];
-    const volumes: HistogramData<Time>[] = [];
-    const count = 140;
-    const nowSec = Math.floor(Date.now() / 1000);
-    const intervalSec =
-      timeframe === '1m' ? 60 :
-      timeframe === '5m' ? 300 :
-      timeframe === '15m' ? 900 :
-      timeframe === '1h' ? 3600 :
-      timeframe === '4h' ? 14400 : 86400;
-
-    let price = (currentPrice || 100000) * 0.96;
-    const volatility = (currentPrice || 100000) * 0.006;
-
-    for (let i = count; i >= 1; i--) {
-      const time = (nowSec - i * intervalSec) as Time;
-      const trend = Math.sin(i * 0.25) * volatility * 0.5;
-      const noise = (Math.random() - 0.48) * volatility;
-      const open = price;
-      const close = price + trend + noise;
-      const high = Math.max(open, close) + Math.random() * volatility * 0.6;
-      const low = Math.min(open, close) - Math.random() * volatility * 0.6;
-      const isUp = close >= open;
-
-      candles.push({
-        time,
-        open: Number(open.toFixed(2)),
-        high: Number(high.toFixed(2)),
-        low: Number(low.toFixed(2)),
-        close: Number(close.toFixed(2)),
-      });
-
-      volumes.push({
-        time,
-        value: Math.floor(Math.random() * 80 + 20) * (currentPrice > 1000 ? 1 : 20),
-        color: isUp ? 'rgba(0, 192, 118, 0.35)' : 'rgba(241, 70, 93, 0.35)',
-      });
-
-      price = close;
-    }
-
-    if (candles.length > 0) {
-      const last = candles[candles.length - 1];
-      last.close = Number(livePrice.toFixed(2));
-      last.high = Math.max(last.high, last.close);
-      last.low = Math.min(last.low, last.close);
-    }
-
+    const rows = normalizeKlines(klinePayload);
+    const candles: CandlestickData<Time>[] = rows.map((row) => ({
+      time: Math.floor(row.timestamp / 1000) as Time,
+      open: row.open, high: row.high, low: row.low, close: row.close,
+    }));
+    const volumes: HistogramData<Time>[] = rows.map((row) => ({
+      time: Math.floor(row.timestamp / 1000) as Time,
+      value: row.volume,
+      color: row.close >= row.open ? 'rgba(0, 192, 118, 0.35)' : 'rgba(241, 70, 93, 0.35)',
+    }));
     return { candles, volumes };
-  }, [symbol, currentPrice, timeframe, livePrice]);
+  }, [klinePayload]);
 
   // Initialize TradingView Lightweight Chart (Coinbase Slate Theme + MA Technical Overlays)
   useEffect(() => {
@@ -392,6 +358,9 @@ export function ChartPanel({ symbol, currentPrice }: ChartPanelProps) {
       </div>
 
       <div ref={chartContainerRef} className="cb-canvas-container" style={{ minHeight: '440px', width: '100%' }} />
+      {klineLoading && <div className="dex-chart-state">Loading live candles…</div>}
+      {klineError && <div className="dex-chart-state error">Live candle history unavailable.</div>}
+      {!klineLoading && !klineError && initialChartData.candles.length === 0 && <div className="dex-chart-state">No candle history returned for this interval.</div>}
     </div>
   );
 }

@@ -32,6 +32,7 @@ export function TestnetSafeguardModal({
   isSubmitting = false,
 }: TestnetSafeguardModalProps) {
   const [acknowledged, setAcknowledged] = useState(true);
+  const [fastExec, setFastExec] = useState(false);
 
   if (!isOpen) return null;
 
@@ -116,12 +117,30 @@ export function TestnetSafeguardModal({
           <span>I understand this order executes on Orderly Testnet.</span>
         </label>
 
+        <label className="checkbox-label fast-exec-label">
+          <input
+            type="checkbox"
+            checked={fastExec}
+            onChange={(e) => setFastExec(e.target.checked)}
+          />
+          <span>⚡ Enable 1-Click Fast Execution (skip confirmation in future)</span>
+        </label>
+
         <div className="modal-actions">
           <button onClick={onClose} className="btn-secondary" disabled={isSubmitting}>
             Cancel
           </button>
           <button
-            onClick={onConfirm}
+            onClick={() => {
+              if (fastExec) {
+                try {
+                  localStorage.setItem('verichain_fast_execution', 'true');
+                } catch {
+                  // ignore localStorage error
+                }
+              }
+              onConfirm();
+            }}
             disabled={!acknowledged || isSubmitting}
             className={`btn-primary ${isLong ? 'btn-long' : 'btn-short'}`}
           >

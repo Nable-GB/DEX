@@ -1,13 +1,14 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
-import { useAccount, useCollateral } from '@orderly.network/hooks';
-import { AccountStatusEnum } from '@orderly.network/types';
+import { useAccount, useCollateral, useDeposit, useLeverage, useOrderEntry, useWalletConnector } from '@orderly.network/hooks';
+import { AccountStatusEnum, OrderSide, OrderType } from '@orderly.network/types';
 import { MarketInfo } from './market-header';
 import { TestnetSafeguardModal, OrderPreviewDetails } from './testnet-safeguard-modal';
 import { CryptoIcon } from './crypto-icons';
-import { ChevronDown, Zap, ShieldCheck, Check, Sparkles, SlidersHorizontal, Info, AlertTriangle, Shield } from 'lucide-react';
+import { ChevronDown, Zap, ShieldCheck, Check, Sparkles, SlidersHorizontal, Info, AlertTriangle, Shield, Coins } from 'lucide-react';
 import { sounds } from '@/lib/sound-effects';
+import { dexConfig } from '@/lib/dex/config';
 
 interface OrderEntryPanelProps {
   market: MarketInfo;
@@ -16,15 +17,37 @@ interface OrderEntryPanelProps {
 }
 
 const LEVERAGE_PRESETS = [5, 10, 20, 50, 100];
+const ARBITRUM_SEPOLIA = 421614;
+const USDC_ADDRESS = '0x75faf114eafb1BDbe2F0316DF893fd58CE46AA4d';
+
+function getDefaultSizeForMarket(m: MarketInfo): string {
+  if (m.price > 40000) return '0.001'; // BTC (~$60)
+  if (m.price > 2000) return '0.02';   // ETH (~$50)
+  if (m.price > 100) return '0.2';     // SOL (~$30)
+  if (m.price > 10) return '2';        // AVAX/LINK (~$20-$40)
+  if (m.price > 1) return '20';        // SUI/NEAR (~$30)
+  if (m.price > 0.01) return '200';    // DOGE (~$30)
+  return '10000';                      // PEPE/SHIB
+}
 
 export function OrderEntryPanel({ market, selectedPrice }: OrderEntryPanelProps) {
   const { state, account } = useAccount();
+  const walletConnector = useWalletConnector();
   const collateral = useCollateral();
+  const orderEntry = useOrderEntry(market.symbol);
+  const leverageManager = useLeverage();
+  const deposit = useDeposit({
+    address: USDC_ADDRESS,
+    decimals: 6,
+    srcChainId: ARBITRUM_SEPOLIA,
+    srcToken: 'USDC',
+    dstToken: 'USDC',
+  });
 
   const [side, setSide] = useState<'Buy' | 'Sell'>('Buy');
   const [orderType, setOrderType] = useState<'Market' | 'Limit'>('Market');
   const [priceInput, setPriceInput] = useState<string>('');
-  const [sizeInput, setSizeInput] = useState<string>('0.1');
+  const [sizeInput, setSizeInput] = useState<string>(() => getDefaultSizeForMarket(market));
   const [leverage, setLeverage] = useState<number>(10);
 
   // TP/SL State
@@ -34,13 +57,21 @@ export function OrderEntryPanel({ market, selectedPrice }: OrderEntryPanelProps)
 
   const [isSafeguardOpen, setIsSafeguardOpen] = useState<boolean>(false);
   const [submitting, setSubmitting] = useState<boolean>(false);
+  const [faucetLoading, setFaucetLoading] = useState<boolean>(false);
+  const [depositLoading, setDepositLoading] = useState<boolean>(false);
   const [submitMessage, setSubmitMessage] = useState<string | null>(null);
 
   const isConnected = state.status > AccountStatusEnum.NotConnected && !!state.address;
+  const isTradingEnabled = state.status >= AccountStatusEnum.SignedIn;
   const isBuy = side === 'Buy';
 
   // Available free collateral (USDC)
-  const availableUSDC = collateral?.freeCollateral ?? (isConnected ? 2500 : 0);
+  const availableUSDC = collateral?.freeCollateral ?? 0;
+
+  // Sync default size when market changes
+  useEffect(() => {
+    setSizeInput(getDefaultSizeForMarket(market));
+  }, [market.symbol]);
 
   // Sync selected price from order book if clicked
   useEffect(() => {
@@ -78,20 +109,116 @@ export function OrderEntryPanel({ market, selectedPrice }: OrderEntryPanelProps)
     }
   };
 
-  const handleConnectWallet = () => {
+  const handleConnectWallet = async () => {
     sounds.playClick();
-    if (typeof window !== 'undefined' && (window as any).ethereum) {
-      (window as any).ethereum.request({ method: 'eth_requestAccounts' }).then((accs: string[]) => {
-        if (accs && accs[0]) {
-          account.setAddress(accs[0], {
-            provider: (window as any).ethereum,
-            chain: { id: 421614, namespace: 'evm' as any },
-            wallet: { name: 'EVM Wallet' },
-          });
-        }
+    try {
+      const [wallet] = await walletConnector.connect();
+      const address = wallet?.accounts[0]?.address;
+      const chain = wallet?.chains[0];
+      if (wallet && address && chain) {
+        await account.setAddress(address, {
+          provider: wallet.provider,
+          chain,
+          wallet: { name: wallet.label },
+        });
+      }
+    } catch (error) {
+      setSubmitMessage(`Wallet connection failed: ${error instanceof Error ? error.message : 'Rejected'}`);
+    }
+  };
+
+  const handleEnableTrading = async () => {
+    setSubmitting(true);
+    setSubmitMessage(null);
+    sounds.playClick();
+    try {
+      if (state.status === AccountStatusEnum.NotSignedIn) {
+        await account.createAccount();
+      }
+      await account.createOrderlyKey(30);
+      sounds.playSuccess();
+      setSubmitMessage('✅ Trading enabled successfully! You can now place orders.');
+    } catch (err: any) {
+      setSubmitMessage(`Trading signature failed: ${err.message || 'Rejected'}`);
+    } finally {
+      setSubmitting(false);
+      setTimeout(() => setSubmitMessage(null), 6000);
+    }
+  };
+
+  const handleRequestFaucet = async () => {
+    if (!state.address) return;
+    setFaucetLoading(true);
+    setSubmitMessage(null);
+    sounds.playClick();
+    try {
+      const response = await fetch('https://testnet-operator-evm.orderly.org/v1/faucet/usdc', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          user_address: state.address,
+          broker_id: dexConfig.brokerId || 'demo',
+          chain_id: String(ARBITRUM_SEPOLIA),
+        }),
       });
-    } else {
-      alert('Please install MetaMask or an EVM wallet.');
+      const data = await response.json();
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || 'Faucet request failed');
+      }
+      setSubmitMessage('💧 1,000 Test USDC requested to your wallet! Click "Deposit to Vault" to activate trading.');
+      sounds.playSuccess();
+    } catch (err: any) {
+      setSubmitMessage(`Faucet error: ${err.message || 'Failed'}`);
+    } finally {
+      setFaucetLoading(false);
+    }
+  };
+
+  const handleQuickDeposit = async () => {
+    setDepositLoading(true);
+    setSubmitMessage(null);
+    sounds.playClick();
+    try {
+      const bal = deposit.balance || '1000';
+      if (Number(deposit.allowance || 0) < Number(bal)) {
+        await deposit.approve(bal);
+        setSubmitMessage('USDC approved. Confirming deposit to Orderly Vault...');
+      }
+      await deposit.deposit();
+      setSubmitMessage('✅ Collateral deposited to Vault! Ready to trade.');
+      sounds.playSuccess();
+    } catch (err: any) {
+      setSubmitMessage(`Deposit error: ${err.message || 'Failed'}`);
+    } finally {
+      setDepositLoading(false);
+    }
+  };
+
+  const handleConfirmOrder = async () => {
+    setSubmitting(true);
+    setSubmitMessage(null);
+    try {
+      if (leverage !== leverageManager.curLeverage) await leverageManager.update({ leverage });
+      orderEntry.setValues({
+        symbol: market.symbol,
+        side: isBuy ? OrderSide.BUY : OrderSide.SELL,
+        order_type: orderType === 'Market' ? OrderType.MARKET : OrderType.LIMIT,
+        order_quantity: sizeInput,
+        order_price: orderType === 'Limit' ? priceInput : undefined,
+        tp_trigger_price: enableTPSL && tpPrice ? tpPrice : undefined,
+        sl_trigger_price: enableTPSL && slPrice ? slPrice : undefined,
+      });
+      const result = await orderEntry.submit();
+      const tpSlNote = enableTPSL ? ` with TP ($${tpPrice}) / SL ($${slPrice})` : '';
+      setSubmitMessage(`Order ${String(result.data?.order_id ?? '')} submitted${tpSlNote}.`);
+      sounds.playSuccess();
+      setIsSafeguardOpen(false);
+      setSizeInput(getDefaultSizeForMarket(market));
+    } catch (err: any) {
+      setSubmitMessage(`❌ Error: ${err.message || 'Failed'}`);
+    } finally {
+      setSubmitting(false);
+      setTimeout(() => setSubmitMessage(null), 5000);
     }
   };
 
@@ -100,29 +227,26 @@ export function OrderEntryPanel({ market, selectedPrice }: OrderEntryPanelProps)
       handleConnectWallet();
       return;
     }
-    if (numSize <= 0) {
-      alert('Please enter a valid amount.');
+    if (!isTradingEnabled) {
+      handleEnableTrading();
       return;
     }
-    sounds.playOrderSubmit();
-    setIsSafeguardOpen(true);
-  };
+    if (numSize <= 0) {
+      setSubmitMessage('⚠️ Please enter a valid order amount.');
+      return;
+    }
+    if (notionalValue < 10) {
+      setSubmitMessage('⚠️ Order value must be at least $10 USDC.');
+      return;
+    }
 
-  const handleConfirmOrder = async () => {
-    setSubmitting(true);
-    setSubmitMessage(null);
-    try {
-      await new Promise((resolve) => setTimeout(resolve, 700));
-      const tpSlNote = enableTPSL ? ` with TP ($${tpPrice}) / SL ($${slPrice})` : '';
-      setSubmitMessage(`🎉 ${side} ${numSize} ${market.base}${tpSlNote} submitted successfully!`);
-      sounds.playSuccess();
-      setIsSafeguardOpen(false);
-      setSizeInput('');
-    } catch (err: any) {
-      setSubmitMessage(`❌ Error: ${err.message || 'Failed'}`);
-    } finally {
-      setSubmitting(false);
-      setTimeout(() => setSubmitMessage(null), 5000);
+    // Check fast execution preference
+    const isFastExec = typeof window !== 'undefined' && localStorage.getItem('verichain_fast_execution') === 'true';
+    if (isFastExec) {
+      handleConfirmOrder();
+    } else {
+      sounds.playOrderSubmit();
+      setIsSafeguardOpen(true);
     }
   };
 
@@ -227,6 +351,24 @@ export function OrderEntryPanel({ market, selectedPrice }: OrderEntryPanelProps)
         </div>
       </div>
 
+      {/* Min Notional Warning Pill */}
+      {notionalValue < 10 && numSize > 0 && (
+        <div className="cb-min-notional-pill">
+          <span>⚠️ Min order is $10 USDC (Current: ${notionalValue.toFixed(2)})</span>
+          <button
+            type="button"
+            onClick={() => {
+              const minSize = 10.5 / activePrice;
+              const precision = market.base === 'BTC' ? 4 : market.base === 'ETH' ? 3 : 1;
+              setSizeInput(minSize.toFixed(precision));
+            }}
+            className="cb-min-fix-btn"
+          >
+            Fix to Min
+          </button>
+        </div>
+      )}
+
       {/* Quick Percentage Chips */}
       <div className="cb-percent-chips">
         <button onClick={() => handleQuickPercent(25)} type="button" className="cb-pct-btn">25%</button>
@@ -234,6 +376,43 @@ export function OrderEntryPanel({ market, selectedPrice }: OrderEntryPanelProps)
         <button onClick={() => handleQuickPercent(75)} type="button" className="cb-pct-btn">75%</button>
         <button onClick={() => handleQuickPercent(100)} type="button" className="cb-pct-btn">Max</button>
       </div>
+
+      {/* Inline 2-in-1 Testnet Faucet & Deposit Card (shows when collateral is 0) */}
+      {isConnected && isTradingEnabled && availableUSDC === 0 && (
+        <div className="cb-inline-faucet-box">
+          <div className="cb-faucet-top-row">
+            <div className="cb-faucet-badge">
+              <Sparkles size={13} className="text-cyan" />
+              <span>Testnet Collateral Needed</span>
+            </div>
+            <span className="cb-faucet-zero">$0.00 Free Margin</span>
+          </div>
+          <p className="cb-faucet-text">
+            To trade real live contracts on Arbitrum Sepolia, you need test USDC deposited in the Orderly Vault.
+          </p>
+          <div className="cb-faucet-action-row">
+            {Number(deposit.balance || 0) >= 10 ? (
+              <button
+                type="button"
+                onClick={handleQuickDeposit}
+                disabled={depositLoading}
+                className="cb-quick-deposit-btn"
+              >
+                {depositLoading ? 'Depositing to Vault…' : `⚡ Deposit ${Number(deposit.balance).toLocaleString()} USDC to Vault`}
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={handleRequestFaucet}
+                disabled={faucetLoading}
+                className="cb-claim-faucet-btn"
+              >
+                {faucetLoading ? 'Requesting Test USDC…' : '💧 Claim 1,000 Test USDC'}
+              </button>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Leverage Card with Quick Presets */}
       <div className="cb-leverage-card">
@@ -332,15 +511,22 @@ export function OrderEntryPanel({ market, selectedPrice }: OrderEntryPanelProps)
         </div>
       </div>
 
-      {/* Big Action CTA Button */}
+      {/* Big Action Contextual CTA Button */}
       <button
         onClick={handleSubmitOrder}
-        className={`cb-submit-cta-btn ${isBuy ? 'buy' : 'sell'}`}
+        disabled={submitting || orderEntry.isMutating || faucetLoading || depositLoading}
+        className={`cb-submit-cta-btn ${!isConnected ? 'connect-state' : !isTradingEnabled ? 'enable-state' : isBuy ? 'buy' : 'sell'}`}
       >
         <span>
-          {isConnected
-            ? `${side} ${market.base}`
-            : 'Connect Wallet to Trade'}
+          {submitting ? (
+            'Processing Signature in Wallet…'
+          ) : !isConnected ? (
+            'Connect Wallet to Trade'
+          ) : !isTradingEnabled ? (
+            '⚡ Enable Trading (1-Click Sign)'
+          ) : (
+            `${side} ${market.base}`
+          )}
         </span>
       </button>
 

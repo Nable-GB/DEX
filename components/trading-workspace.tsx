@@ -1,257 +1,88 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { WalletConnectButton } from './wallet-connect-button';
-import { MarketHeader, DEFAULT_MARKETS, MarketInfo } from './market-header';
+import { useEffect, useMemo, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { MarketsType, useMarkets } from '@orderly.network/hooks';
+import { BarChart2, BookOpen, Layers, ListTree, Send } from 'lucide-react';
+import { MarketHeader, type MarketInfo } from './market-header';
 import { MarketsSidebar } from './markets-sidebar';
 import { ChartPanel } from './chart-panel';
 import { OrderbookPanel } from './orderbook-panel';
 import { OrderEntryPanel } from './order-entry-panel';
 import { PortfolioPanel } from './portfolio-panel';
 import { CommandPalette } from './command-palette';
-import { BarChart2, BookOpen, Layers, Send, Wifi, Volume2, VolumeX, ListTree } from 'lucide-react';
-import { VerichainLogo } from './verichain-logo';
 import { sounds } from '@/lib/sound-effects';
+import { toMarketInfos } from '@/lib/dex/markets';
 
 type MobileViewTab = 'markets' | 'chart' | 'book' | 'trade' | 'portfolio';
 
-export function TradingWorkspace() {
-  const [selectedMarket, setSelectedMarket] = useState<MarketInfo>(DEFAULT_MARKETS[0]);
+export function TradingWorkspace({ initialSymbol }: { initialSymbol: string }) {
+  const router = useRouter();
+  const [rawMarkets] = useMarkets(MarketsType.ALL);
+  const markets = useMemo(() => toMarketInfos(rawMarkets), [rawMarkets]);
+  const selectedMarket = markets.find((market) => market.symbol === initialSymbol);
   const [selectedPrice, setSelectedPrice] = useState<number | null>(null);
   const [mobileTab, setMobileTab] = useState<MobileViewTab>('chart');
-  const [isMuted, setIsMuted] = useState<boolean>(false);
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(false);
-
-  // Command Palette State
-  const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState<boolean>(false);
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
 
   useEffect(() => {
-    setIsMuted(sounds.getMuted());
-  }, []);
-
-  const handleToggleSound = () => {
-    const nextMuted = sounds.toggleMute();
-    setIsMuted(nextMuted);
-  };
-
-  // Global Keyboard Shortcut ⌘K / Ctrl+K
-  useEffect(() => {
-    const handleGlobalKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
-        e.preventDefault();
-        setIsCommandPaletteOpen((prev) => !prev);
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key === 'k') {
+        event.preventDefault();
+        setIsCommandPaletteOpen((open) => !open);
       }
     };
-    window.addEventListener('keydown', handleGlobalKeyDown);
-    return () => window.removeEventListener('keydown', handleGlobalKeyDown);
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  const handlePriceSelect = (price: number) => {
+  const selectMarket = (market: MarketInfo) => {
+    sounds.playTab();
+    setSelectedPrice(null);
+    router.push(`/trade/${encodeURIComponent(market.symbol)}`);
+    if (window.innerWidth <= 900) setMobileTab('chart');
+  };
+
+  if (markets.length === 0) {
+    return <main className="dex-state-page"><div className="dex-state-card"><span className="dex-spinner" /><h1>Loading Orderly markets</h1><p>No local catalog is substituted while live market metadata loads.</p></div></main>;
+  }
+
+  if (!selectedMarket) {
+    return <main className="dex-state-page"><div className="dex-state-card"><h1>Market not found</h1><p>{initialSymbol} is not present in the live Orderly testnet catalog.</p><button onClick={() => router.push(`/trade/${markets[0].symbol}`)}>Open {markets[0].displaySymbol}</button></div></main>;
+  }
+
+  const priceSelect = (price: number) => {
     sounds.playClick();
     setSelectedPrice(price);
-    if (typeof window !== 'undefined' && window.innerWidth <= 900) {
-      setMobileTab('trade');
-    }
+    if (window.innerWidth <= 900) setMobileTab('trade');
   };
 
-  const handleSelectMarket = (m: MarketInfo) => {
-    sounds.playTab();
-    setSelectedMarket(m);
-    setSelectedPrice(null);
-    if (typeof window !== 'undefined' && window.innerWidth <= 900) {
-      setMobileTab('chart');
-    }
-  };
+  const tabs: { id: MobileViewTab; label: string; icon: typeof BarChart2 }[] = [
+    { id: 'markets', label: 'Markets', icon: ListTree },
+    { id: 'chart', label: 'Chart', icon: BarChart2 },
+    { id: 'book', label: 'Book', icon: BookOpen },
+    { id: 'trade', label: 'Trade', icon: Send },
+    { id: 'portfolio', label: 'Positions', icon: Layers },
+  ];
 
-  return (
-    <div className="cb-app-shell">
-      {/* Top Testnet Safeguard Banner */}
-      <div className="cb-safeguard-banner" role="banner">
-        <span className="cb-live-pulse-dot" />
-        <span>ORDERLY TESTNET · ARBITRUM SEPOLIA · ZERO REAL FUNDS AT RISK</span>
-      </div>
-
-      {/* Main Top Navigation Header */}
-      <header className="cb-navbar">
-        <div className="cb-nav-left">
-          <div className="cb-brand-logo" style={{ cursor: 'pointer' }}>
-            <VerichainLogo size={28} />
-          </div>
-
-          <nav className="cb-nav-links" aria-label="Main Navigation">
-            <span className="cb-nav-btn active">
-              Trade Perpetual
-            </span>
-          </nav>
-        </div>
-
-        <div className="cb-nav-right">
-          {/* Sound FX Toggle Button */}
-          <button
-            onClick={handleToggleSound}
-            className="cb-sound-toggle-btn"
-            title={isMuted ? 'Sound FX: Muted' : 'Sound FX: Active'}
-          >
-            {isMuted ? <VolumeX size={14} className="text-muted" /> : <Volume2 size={14} className="text-green" />}
-            <span className="cb-sound-text">{isMuted ? 'Muted' : 'Sound'}</span>
-          </button>
-
-          <WalletConnectButton />
-        </div>
-      </header>
-
-      {/* VIEW: TRADING WORKSPACE */}
-      <main className="cb-trading-main">
-        {/* Top Ticker & Market Header Bar */}
-        <MarketHeader
-          selectedMarket={selectedMarket}
-          onSelectMarket={handleSelectMarket}
-          onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
-          markets={DEFAULT_MARKETS}
-        />
-
-        {/* Mobile Task Switcher */}
-        <div className="cb-mobile-tabs">
-          <button
-            onClick={() => setMobileTab('markets')}
-            className={`cb-mob-tab ${mobileTab === 'markets' ? 'active' : ''}`}
-          >
-            <ListTree size={16} />
-            <span>Markets</span>
-          </button>
-          <button
-            onClick={() => setMobileTab('chart')}
-            className={`cb-mob-tab ${mobileTab === 'chart' ? 'active' : ''}`}
-          >
-            <BarChart2 size={16} />
-            <span>Chart</span>
-          </button>
-          <button
-            onClick={() => setMobileTab('book')}
-            className={`cb-mob-tab ${mobileTab === 'book' ? 'active' : ''}`}
-          >
-            <BookOpen size={16} />
-            <span>Order Book</span>
-          </button>
-          <button
-            onClick={() => setMobileTab('trade')}
-            className={`cb-mob-tab ${mobileTab === 'trade' ? 'active' : ''}`}
-          >
-            <Send size={16} />
-            <span>Trade</span>
-          </button>
-          <button
-            onClick={() => setMobileTab('portfolio')}
-            className={`cb-mob-tab ${mobileTab === 'portfolio' ? 'active' : ''}`}
-          >
-            <Layers size={16} />
-            <span>Positions</span>
-          </button>
-        </div>
-
-        {/* Desktop Pro Terminal Layout: Markets Sidebar | Chart | Order Book | Order Entry */}
-        <div className={`cb-workspace-grid desktop-only ${isSidebarCollapsed ? 'sidebar-collapsed' : ''}`}>
-          {/* Column 1: Markets Sidebar Navigation Dock */}
-          <div className="cb-markets-sidebar-wrapper">
-            <MarketsSidebar
-              markets={DEFAULT_MARKETS}
-              selectedMarket={selectedMarket}
-              onSelectMarket={handleSelectMarket}
-              isCollapsed={isSidebarCollapsed}
-              onToggleCollapse={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
-            />
-          </div>
-
-          {/* Column 2: TradingView Chart */}
-          <div className="cb-chart-wrapper">
-            <ChartPanel
-              symbol={selectedMarket.symbol}
-              currentPrice={selectedMarket.price}
-            />
-          </div>
-
-          {/* Column 3: Level 2 Order Book & Trades */}
-          <div className="cb-orderbook-wrapper">
-            <OrderbookPanel
-              symbol={selectedMarket.symbol}
-              currentPrice={selectedMarket.price}
-              onSelectPrice={handlePriceSelect}
-            />
-          </div>
-
-          {/* Column 4: Order Entry Form */}
-          <div className="cb-order-entry-wrapper">
-            <OrderEntryPanel
-              market={selectedMarket}
-              selectedPrice={selectedPrice}
-            />
-          </div>
-        </div>
-
-        {/* Mobile View Content */}
-        <div className="cb-mobile-content-container">
-          {mobileTab === 'markets' && (
-            <MarketsSidebar
-              markets={DEFAULT_MARKETS}
-              selectedMarket={selectedMarket}
-              onSelectMarket={handleSelectMarket}
-            />
-          )}
-          {mobileTab === 'chart' && (
-            <ChartPanel
-              symbol={selectedMarket.symbol}
-              currentPrice={selectedMarket.price}
-            />
-          )}
-          {mobileTab === 'book' && (
-            <OrderbookPanel
-              symbol={selectedMarket.symbol}
-              currentPrice={selectedMarket.price}
-              onSelectPrice={handlePriceSelect}
-            />
-          )}
-          {mobileTab === 'trade' && (
-            <OrderEntryPanel
-              market={selectedMarket}
-              selectedPrice={selectedPrice}
-            />
-          )}
-          {mobileTab === 'portfolio' && <PortfolioPanel />}
-        </div>
-
-        {/* Bottom Dock: Positions & Orders Table (Desktop) */}
-        <div className="cb-bottom-dock desktop-only">
-          <PortfolioPanel />
-        </div>
-      </main>
-
-      {/* Global Command Palette (⌘K) */}
-      <CommandPalette
-        isOpen={isCommandPaletteOpen}
-        onClose={() => setIsCommandPaletteOpen(false)}
-        onSelectMarket={handleSelectMarket}
-      />
-
-      {/* Coinbase Style Clean Footer */}
-      <footer className="cb-footer">
-        <div className="cb-footer-left">
-          <span className="cb-status-pill">
-            <span className="cb-dot-green" />
-            <span>All Systems Operational</span>
-          </span>
-          <span className="cb-foot-divider">•</span>
-          <span>Charts powered by <b>TradingView</b></span>
-        </div>
-
-        <div className="cb-footer-right">
-          <span className="cb-latency font-mono">
-            <Wifi size={12} className="text-green" />
-            <span>16ms</span>
-          </span>
-          <span className="cb-foot-divider">•</span>
-          <span>Powered by <b>Orderly Network</b></span>
-        </div>
-      </footer>
+  return <main className="cb-trading-main">
+    <MarketHeader selectedMarket={selectedMarket} onSelectMarket={selectMarket} onOpenCommandPalette={() => setIsCommandPaletteOpen(true)} markets={markets} />
+    <div className="cb-mobile-tabs">{tabs.map(({ id, label, icon: Icon }) => <button key={id} onClick={() => setMobileTab(id)} className={`cb-mob-tab ${mobileTab === id ? 'active' : ''}`}><Icon size={16} /><span>{label}</span></button>)}</div>
+    <div className={`cb-workspace-grid desktop-only ${isSidebarCollapsed ? 'sidebar-collapsed' : ''}`}>
+      <div className="cb-markets-sidebar-wrapper"><MarketsSidebar markets={markets} selectedMarket={selectedMarket} onSelectMarket={selectMarket} isCollapsed={isSidebarCollapsed} onToggleCollapse={() => setIsSidebarCollapsed((value) => !value)} /></div>
+      <div className="cb-chart-wrapper"><ChartPanel symbol={selectedMarket.symbol} currentPrice={selectedMarket.price} /></div>
+      <div className="cb-orderbook-wrapper"><OrderbookPanel symbol={selectedMarket.symbol} currentPrice={selectedMarket.price} onSelectPrice={priceSelect} /></div>
+      <div className="cb-order-entry-wrapper"><OrderEntryPanel market={selectedMarket} selectedPrice={selectedPrice} /></div>
     </div>
-  );
+    <div className="cb-mobile-content-container">
+      {mobileTab === 'markets' && <MarketsSidebar markets={markets} selectedMarket={selectedMarket} onSelectMarket={selectMarket} />}
+      {mobileTab === 'chart' && <ChartPanel symbol={selectedMarket.symbol} currentPrice={selectedMarket.price} />}
+      {mobileTab === 'book' && <OrderbookPanel symbol={selectedMarket.symbol} currentPrice={selectedMarket.price} onSelectPrice={priceSelect} />}
+      {mobileTab === 'trade' && <OrderEntryPanel market={selectedMarket} selectedPrice={selectedPrice} />}
+      {mobileTab === 'portfolio' && <PortfolioPanel />}
+    </div>
+    <div className="cb-bottom-dock desktop-only"><PortfolioPanel /></div>
+    <CommandPalette isOpen={isCommandPaletteOpen} onClose={() => setIsCommandPaletteOpen(false)} onSelectMarket={selectMarket} markets={markets} />
+  </main>;
 }

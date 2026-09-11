@@ -1,93 +1,61 @@
-# Verichain Trading & B2B SaaS Platform
+# Verichain Testnet DEX
 
-Verichain is a self-custodial perpetual-futures trading interface built on Orderly Network and a B2B Web3 SaaS platform designed with the **Coinbase Design System** (Coinbase Blue `#0052ff`, Deep Slate Navy, high contrast, clean typography, official vector crypto logos, and intuitive 3-panel layout).
+Verichain is an English-only, self-custodial perpetual DEX interface on Orderly Testnet. The visual system uses Coinbase Blue (`#0052ff`), deep slate surfaces, high-contrast typography, green gains and red losses. It is not a custodial exchange, broker backend, or mainnet product.
 
-## Trading Language & Design System
+## Product language
 
-**Trader**:
-A person who connects an EVM wallet and trades perpetual futures through Verichain.
-_Avoid_: User, customer, account
+**Trader**
+A person who connects an EVM wallet and trades through Verichain. Avoid customer, tenant, or email account.
 
-**Coinbase Blue Aesthetic**:
-The primary brand accent palette anchored by `#0052ff`, Deep Slate Navy (`#0a0b0d`, `#11151f`, `#171b26`), Forest Green (`#00C076`), Crimson Red (`#F1465D`), and high-clarity typography.
-_Avoid_: Cluttered dark dashboard, neon violet glowing borders
+**Trading Wallet**
+An injected EVM or WalletConnect wallet controlled by the Trader and connected to Arbitrum Sepolia.
 
-**Focused 3-Panel Terminal**:
-The clean layout separating the market overview & chart (left), orderbook & trades (tabbed/side), and order execution card (right), avoiding 4-column visual clutter.
-_Avoid_: 4-column crammed screen
+**Trading Client**
+The browser application. It talks directly to Orderly and supported on-chain contracts. Verichain does not proxy or persist trades.
 
-**Official Token Vector**:
-High-resolution, exact official vector SVG icon representations of crypto assets (Bitcoin `#F7931A`, Ethereum `#627EEA`, Solana gradient, Sui `#4CA2FF`, Chainlink `#375BD2`, Dogecoin `#C2A633`, etc.).
-_Avoid_: Generic monoline letters, low-res raster thumbnails
+**Testnet Safeguard**
+Persistent messaging and confirmation gates that identify the testnet and prevent real-funds assumptions.
 
-**Wallet-only Identity**:
-The product identity model in which a Trader's connected Trading Wallet identifies them; Verichain has no separate login or customer account for trading.
-_Avoid_: Email account, Verichain account
+**Perpetual Market**
+An Orderly perpetual market quoted and margined in USDC.
 
-**Trading Client**:
-The browser-based Verichain application that connects a Trading Wallet to Orderly; it does not proxy trades or persist Trader data.
-_Avoid_: Custodial backend, trading API proxy
+**Four-column Terminal**
+The canonical desktop trade surface: Market Directory, Chart, Order Book/Trades, and Order Entry. A Portfolio dock sits below. Tablet and mobile turn these surfaces into task tabs and cards.
 
-**Trading Workspace**:
-The custom Verichain interface for viewing a Perpetual Market and creating or managing the Trader's orders and positions.
-_Avoid_: Generic embedded terminal
+**Market Directory**
+The live Orderly catalog for Crypto, RWA and new listings, including funding, search, favorites and sorting. No hard-coded runtime catalog is allowed.
 
-**Trading Wallet**:
-An EVM wallet controlled by the Trader and connected to Verichain on the Orderly testnet.
-_Avoid_: Solana wallet, custodial wallet
+**Portfolio**
+The wallet-gated account surface for positions, orders, assets, histories, fees, API keys and settings. Empty states must stay empty; synthetic balances or records are forbidden.
 
-**Testnet Safeguard**:
-Visible product messaging and confirmation gates that make Verichain's non-production, no-real-funds state clear before a Trader submits an order or withdrawal.
-_Avoid_: Production trading assurance
+**Builder Leaderboard**
+Broker-scoped Orderly rankings for the configured Verichain broker ID, aggregated by wallet address.
 
-**Perpetual Market**:
-An Orderly perpetual-futures market quoted and margined in USDC, such as BTC/USDC.
-_Avoid_: Spot pair, token pair
+**Referral Program**
+Orderly referral eligibility, codes, binding, rebate split and activity under the configured broker policy.
 
----
+**Trading Rewards**
+Orderly epoch estimates, history and claim availability. Verichain never invents reward eligibility.
 
-## B2B SaaS & Commercial Language
+**Swap & Fund**
+An Arbitrum Sepolia-only live Deposit Zap/Odos path from wallet assets to Orderly USDC collateral. If a live quote is unavailable, the swap action is disabled and direct USDC funding/faucet paths remain available.
 
-**SaaS Tenant**:
-A business, crypto project, or institutional client that purchases Verichain SaaS solutions to operate their own white-label DEX or embed trading into their dApp.
-_Avoid_: Trader, end-user
+**1-Click Trading Activation**
+The contextual Trader onboarding state in the Order Entry panel: progressing smoothly from wallet connection (`Connect Wallet`) to EIP-712 Orderly key derivation (`Enable Trading`) to live order execution (`Buy / Long` or `Sell / Short`) directly from the primary CTA.
 
-**Turnkey White-Label DEX**:
-A fully branded, customizable decentralized perpetual and spot trading exchange deployed under the tenant's own domain and broker ID.
-_Avoid_: Generic clone
+**Inline Testnet Faucet**
+A single-click Arbitrum Sepolia testnet USDC funding gateway integrated directly on the Four-column Terminal and Order Entry card when free collateral is zero, provisioning test funds without navigation away from the chart.
 
-**Trading Widget / SDK**:
-An embeddable UI component and software development kit allowing external applications (wallets, DeFi portals, games) to integrate Verichain trading in a few lines of code.
-_Avoid_: Full whitelabel exchange
+**Order Execution Constraints**
+Dynamic validation gates enforcing Orderly CLOB requirements (`min_notional` ≥ $10 USDC, `base_tick`, `base_min`, and `price_range`) to guarantee real matching and prevent client-side order rejection.
 
-**Institutional API Gateway**:
-High-performance REST and WebSocket API endpoints for algorithmic traders, prop shops, and market makers to access Orderly shared liquidity through Verichain.
-_Avoid_: Basic public RPC
+**Fast Execution Mode**
+An opt-in setting allowing experienced Traders to bypass the Testnet Safeguard confirmation modal and submit orders directly to the Orderly CLOB in a single click, persisted in browser localStorage.
 
-**Subscription Tier**:
-The SaaS pricing plan (e.g. Starter, Growth, Enterprise) defining monthly platform licensing fees, supported features, rate limits, and custom branding levels.
-_Avoid_: Gas fee, trading commission
+## Data and security boundaries
 
-**Revenue Share**:
-The contractual percentage of trading fee rebates generated by a SaaS Tenant's DEX volume that is automatically remitted to the Tenant's designated treasury wallet.
-_Avoid_: Referral link, cashback
-
-**Multilingual Product Profile**:
-A single-business PDF containing one equivalent profile page for each publication language: English, Japanese, Korean, Vietnamese, and Thai. Each business is delivered as its own five-page PDF.
-_Avoid_: A mixed-business language brochure, one file per language
-
-**Localized Product Copy**:
-The translated explanatory text of a Multilingual Product Profile. Brand names, product names, URLs, and primary technical terms (for example, RSP, Hpoint, NFT, and Orderly Network) remain in English.
-_Avoid_: Translating identifiers or feature names in a way that changes product meaning
-
-**Profile Portfolio**:
-The six businesses represented by the Multilingual Product Profile set: Verichain, RealSun Wallet, RealSun NFT Mall, SOCIALMUSICFI - SMFI, BuyZone, and HUBpay.
-_Avoid_: Omitting Verichain from the portfolio
-
-**Shared Profile Layout**:
-The visual system used across every language page for a business: the same hero, Product Lens image, section arrangement, and capability map; only localized copy changes.
-_Avoid_: Country-specific visual variants in the same profile release
-
-**Complete Product Narrative**:
-The fixed content depth of each profile page: Our Story, Product Role, How It Works, Partner Relevance, and a Capability Map, paired with the approved Product Lens visual.
-_Avoid_: A title-only translated flyer
+- Runtime market, account, leaderboard, referral, reward and transaction data comes from Orderly or the supported chain.
+- Wallet signatures and API-key secrets are never logged or persisted. A newly generated API secret is displayed once and cleared from component state.
+- Browser storage may contain only UI preferences, favorites and non-secret transaction-resume metadata.
+- Production requires a registered broker ID and Reown project ID. Preview may render a configuration-required state.
+- The only supported network is Arbitrum Sepolia (`421614`).

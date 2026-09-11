@@ -1,0 +1,100 @@
+{
+  "slides": [
+    {
+      "slide": 1,
+      "title": "Cover",
+      "scrollWidth": 1600,
+      "scrollHeight": 900,
+      "outOfBounds": []
+    },
+    {
+      "slide": 2,
+      "title": "Market gap",
+      "scrollWidth": 1600,
+      "scrollHeight": 900,
+      "outOfBounds": []
+    },
+    {
+      "slide": 3,
+      "title": "TRJ service",
+      "scrollWidth": 1600,
+      "scrollHeight": 900,
+      "outOfBounds": []
+    },
+    {
+      "slide": 4,
+      "title": "Customer journey",
+      "scrollWidth": 1600,
+      "scrollHeight": 900,
+      "outOfBounds": []
+    },
+    {
+      "slide": 5,
+      "title": "Operating model",
+      "scrollWidth": 1600,
+      "scrollHeight": 900,
+      "outOfBounds": []
+    },
+    {
+      "slide": 6,
+      "title": "Launch plan",
+      "scrollWidth": 1600,
+      "scrollHeight": 900,
+      "outOfBounds": []
+    },
+    {
+      "slide": 7,
+      "title": "Revenue model",
+      "scrollWidth": 1600,
+      "scrollHeight": 900,
+      "outOfBounds": []
+    },
+    {
+      "slide": 8,
+      "title": "Go-to-market",
+      "scrollWidth": 1600,
+      "scrollHeight": 900,
+      "outOfBounds": []
+    },
+    {
+      "slide": 9,
+      "title": "Competitive position",
+      "scrollWidth": 1600,
+      "scrollHeight": 900,
+      "outOfBounds": []
+    },
+    {
+      "slide": 10,
+      "title": "Roadmap",
+      "scrollWidth": 1600,
+      "scrollHeight": 900,
+      "outOfBounds": []
+    },
+    {
+      "slide": 11,
+      "title": "Technology and controls",
+      "scrollWidth": 1600,
+      "scrollHeight": 900,
+      "outOfBounds": []
+    },
+    {
+      "slide": 12,
+      "title": "Partnership proposal",
+      "scrollWidth": 1600,
+      "scrollHeight": 900,
+      "outOfBounds": []
+    }
+  ],
+  "interactions": {
+    "afterArrow": "2 / 12",
+    "afterClick": "3 / 12",
+    "afterEnd": "12 / 12",
+    "afterHome": "1 / 12"
+  },
+  "imageState": {
+    "complete": true,
+    "naturalWidth": 1672,
+    "naturalHeight": 941
+  },
+  "pageErrors": []
+}
