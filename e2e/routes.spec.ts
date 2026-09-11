@@ -15,6 +15,7 @@ const routes = [
   ['/leaderboard', 'Leaderboard'],
   ['/rewards', 'Rewards'],
   ['/swap', 'Swap & Fund'],
+  ['/referrals', 'Referral Program'],
 ] as const;
 
 async function open(page: import('@playwright/test').Page, path: string) {
@@ -48,7 +49,7 @@ test('mobile navigation exposes every primary DEX route', async ({ page }, testI
   test.skip(!testInfo.project.name.startsWith('mobile'));
   await open(page, '/markets');
   await page.getByRole('button', { name: 'Toggle navigation' }).click();
-  for (const label of ['Trade', 'Portfolio', 'Markets', 'Leaderboard', 'Rewards', 'Swap']) {
+  for (const label of ['Trade', 'Portfolio', 'Markets', 'Leaderboard', 'Rewards', 'Swap', 'Referrals']) {
     await expect(page.getByRole('navigation', { name: 'Mobile navigation' }).getByRole('link', { name: label })).toBeVisible();
   }
 });
