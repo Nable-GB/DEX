@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Web3 Business and Support Portfolio Guide</title>
+  <style>
+    :root { --ink:#182639; --muted:#526277; --navy:#142d4a; --teal:#087f81; --blue:#dfeef4; --line:#d8e0e8; --paper:#fff; --bg:#edf1f5; --gold:#d4a542; }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { margin:0; background:var(--bg); color:var(--ink); font-family:Arial, Helvetica, sans-serif; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    .toolbar { position:sticky; top:0; z-index:10; display:flex; align-items:center; justify-content:space-between; gap:14px; padding:12px 22px; background:#10243a; color:white; box-shadow:0 3px 14px #0b203333; }
+    .toolbar strong { font-size:14px; letter-spacing:.01em; }
+    .toolbar small { color:#c7d9e7; }
+    .actions { display:flex; gap:8px; }
+    .button { appearance:none; border:1px solid #a9c8d7; border-radius:6px; background:transparent; color:white; font:700 13px Arial,sans-serif; padding:10px 15px; text-decoration:none; cursor:pointer; }
+    .button.primary { background:#24a3a0; border-color:#24a3a0; color:#072831; }
+    .button:hover { filter:brightness(1.1); }
+    .sheet { position:relative; width:210mm; height:297mm; margin:18px auto; padding:24mm 18mm 20mm; background:var(--paper); box-shadow:0 10px 35px #18304722; overflow:hidden; }
+    .sheet:before { content:""; position:absolute; top:0; left:0; right:0; height:5mm; background:linear-gradient(90deg,var(--navy) 0 67%,var(--teal) 67% 100%); }
+    .running { position:absolute; top:12mm; left:18mm; right:18mm; display:flex; justify-content:space-between; color:#697b8b; font-size:8pt; text-transform:uppercase; letter-spacing:.12em; }
+    .footer { position:absolute; bottom:11mm; left:18mm; right:18mm; border-top:1px solid var(--line); padding-top:3mm; display:flex; justify-content:space-between; color:#697b8b; font-size:8pt; }
+    .kicker { color:var(--teal); text-transform:uppercase; font-weight:800; font-size:9pt; letter-spacing:.16em; margin:0 0 3mm; }
+    h1,h2,h3,p { margin-top:0; }
+    h1 { color:var(--navy); font-size:30pt; line-height:1.07; letter-spacing:-.035em; margin-bottom:5mm; }
+    h2 { color:var(--navy); font-size:21pt; line-height:1.13; letter-spacing:-.025em; margin-bottom:6mm; }
+    h3 { color:var(--navy); font-size:12pt; line-height:1.2; margin-bottom:2mm; }
+    p { font-size:10.1pt; line-height:1.52; margin-bottom:3mm; }
+    .lede { font-size:12pt; line-height:1.47; color:#34485c; }
+    .small { font-size:8.7pt; color:var(--muted); line-height:1.45; }
+    .mini { font-size:8pt; color:var(--muted); line-height:1.35; }
+    .rule { height:1px; background:var(--line); margin:6mm 0; }
+    .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:5mm; }
+    .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:4mm; }
+    .card { border:1px solid var(--line); border-radius:3mm; padding:5mm; background:#fff; }
+    .card.soft { background:#f5f9fb; }
+    .card h3 { margin-bottom:2mm; }
+    .card p:last-child { margin-bottom:0; }
+    .number { font-size:27pt; font-weight:800; color:var(--navy); line-height:1; margin-bottom:2mm; }
+    .metric-label { font-size:8.5pt; color:var(--muted); line-height:1.3; }
+    .band { padding:5mm 6mm; border-left:1.4mm solid var(--teal); background:#edf7f8; margin:5mm 0; }
+    .band p { margin:0; }
+    .two-col { display:grid; grid-template-columns:1fr 1fr; gap:7mm; }
+    .project { border-top:2px solid var(--navy); padding-top:4mm; margin-bottom:6mm; break-inside:avoid; }
+    .project h3 { font-size:13pt; margin-bottom:1mm; }
+    .project .type { color:var(--teal); font-size:8pt; text-transform:uppercase; letter-spacing:.1em; font-weight:800; margin-bottom:2mm; }
+    .project p { font-size:9.4pt; line-height:1.47; margin-bottom:2.5mm; }
+    .project .lens { color:var(--muted); font-size:8.6pt; }
+    .label { font-size:8pt; letter-spacing:.11em; text-transform:uppercase; font-weight:800; color:var(--teal); margin-bottom:2mm; }
+    .simple-table { width:100%; border-collapse:collapse; font-size:9pt; line-height:1.4; }
+    .simple-table th { background:#e8eef2; color:var(--navy); font-size:8pt; letter-spacing:.06em; text-transform:uppercase; text-align:left; padding:2.8mm 3mm; }
+    .simple-table td { border-bottom:1px solid var(--line); vertical-align:top; padding:2.8mm 3mm; }
+    .simple-table td:first-child { font-weight:700; color:var(--navy); }
+    .bar-row { display:grid; grid-template-columns:36mm 1fr 12mm; align-items:center; gap:3mm; margin:0 0 3mm; font-size:9pt; }
+    .bar-track { height:7mm; border-radius:10mm; background:#edf2f5; overflow:hidden; }
+    .bar { height:100%; border-radius:10mm; background:var(--teal); }
+    .bar.alt { background:#386ca0; }
+    .bar.gold { background:#c89a43; }
+    .bar.gray { background:#7690a0; }
+    .stack { display:grid; grid-template-columns:1fr; gap:2.5mm; }
+    .layer { display:grid; grid-template-columns:31mm 1fr; align-items:center; padding:3mm 4mm; border:1px solid var(--line); border-radius:2mm; background:#f8fafc; font-size:9pt; line-height:1.4; }
+    .layer strong { color:var(--navy); }
+    .section-number { display:inline-block; border-radius:50%; background:#dfedf1; color:var(--navy); font-weight:800; font-size:9pt; min-width:8mm; height:8mm; text-align:center; line-height:8mm; margin-right:2mm; }
+    .source-list { margin:0; padding-left:5mm; font-size:8.5pt; line-height:1.5; overflow-wrap:anywhere; }
+    .source-list li { margin-bottom:2mm; }
+    .term { display:grid; grid-template-columns:28mm 1fr; gap:3mm; padding:2.2mm 0; border-bottom:1px solid var(--line); font-size:8.8pt; line-height:1.4; }
+    .term strong { color:var(--navy); }
+    .definition { border-top:2px solid var(--teal); padding-top:3mm; margin-bottom:4mm; }
+    .definition p { font-size:9.3pt; line-height:1.45; margin-bottom:1.8mm; }
+    .definition .example { color:var(--muted); font-size:8.3pt; }
+    .concept-steps { display:grid; grid-template-columns:repeat(4,1fr); gap:2mm; margin:4mm 0; }
+    .concept-steps div { min-height:19mm; padding:3mm; border-radius:2mm; background:#eaf3f6; color:var(--navy); font-size:8pt; line-height:1.35; }
+    .concept-steps strong { display:block; color:var(--teal); font-size:8.5pt; margin-bottom:1mm; }
+    .compact-list { margin:1mm 0 3mm; padding-left:5mm; font-size:9pt; line-height:1.45; }
+    .compact-list li { margin-bottom:1.5mm; }
+    .source-note { margin-top:3mm; font-size:7.4pt; line-height:1.35; color:#66788b; overflow-wrap:anywhere; }
+    svg { max-width:100%; height:auto; }
+    .flow { display:block; width:100%; border:1px solid var(--line); border-radius:3mm; background:#f8fbfc; margin:5mm 0; }
+    .cover { background:linear-gradient(145deg,#fff 0%,#fff 58%,#eaf5f5 100%); }
+    .cover:after { content:""; position:absolute; z-index:0; width:95mm; height:95mm; right:-27mm; top:46mm; border:1mm solid #d7e9eb; border-radius:50%; box-shadow:0 0 0 19mm #e9f3f540,0 0 0 37mm #e9f3f530; pointer-events:none; }
+    .cover > :not(.running):not(.footer) { position:relative; z-index:1; }
+    .cover h1 { font-size:37pt; max-width:142mm; margin-top:13mm; }
+    .cover .lede { max-width:133mm; font-size:13pt; }
+    .cover .metrics { display:grid; grid-template-columns:repeat(3,1fr); gap:5mm; margin-top:17mm; }
+    .cover .metrics .card { background:#fffffff0; }
+    .cover .orientation { margin-top:14mm; max-width:160mm; }
+    .callout-title { text-transform:uppercase; color:var(--teal); font-size:8pt; letter-spacing:.14em; font-weight:800; margin-bottom:2mm; }
+    .anchor-list { display:flex; flex-wrap:wrap; gap:2mm; margin-top:4mm; }
+    .anchor-list span { border:1px solid #b9d4db; background:#f3f9fa; color:#31556a; padding:1.5mm 2.5mm; border-radius:30px; font-size:8pt; }
+    .logo-strip { display:flex; gap:3mm; margin-top:7mm; }
+    .logo-card { flex:1; min-height:17mm; display:flex; align-items:center; justify-content:center; gap:2mm; border:1px solid var(--line); border-radius:2mm; background:#fff; font-size:9pt; font-weight:800; color:var(--navy); }
+    .logo-card img { display:block; width:11mm; height:11mm; object-fit:contain; }
+    .logo-card.lart { background:#0a1021; }
+    .logo-card.lart img { width:29mm; height:12mm; }
+    .visual-grid { display:grid; grid-template-columns:1fr 1fr; gap:5mm; margin-top:6mm; }
+    .visual-card { margin:0; border:1px solid var(--line); border-radius:2.5mm; overflow:hidden; background:#f8fafc; break-inside:avoid; }
+    .visual-card img { display:block; width:100%; height:48mm; object-fit:cover; object-position:center top; background:#e7edf2; }
+    .visual-card img.contain { object-fit:contain; background:#0a1021; }
+    .visual-caption { min-height:12mm; display:flex; align-items:center; justify-content:space-between; gap:2mm; padding:2mm 3mm; background:#fff; }
+    .visual-caption strong { color:var(--navy); font-size:9pt; }
+    .visual-caption span { color:var(--muted); font-size:7pt; text-align:right; }
+    .visual-note { display:flex; align-items:center; padding:4mm; border:1px dashed #b3c7d4; border-radius:2.5mm; background:#f2f7f9; font-size:9pt; line-height:1.45; color:#3f5b6c; }
+    @page { size:A4; margin:0; }
+    @media print {
+      body { background:white; }
+      .toolbar { display:none !important; }
+      .sheet { margin:0; box-shadow:none; break-after:page; page-break-after:always; }
+      .sheet:last-child { break-after:auto; page-break-after:auto; }
+    }
+    @media screen and (max-width:850px) {
+      .toolbar { position:static; align-items:flex-start; flex-direction:column; }
+      .sheet { transform-origin:top left; margin:12px auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <div><strong>Web3 Business and Support Portfolio Guide</strong><br><small>English edition · A4 print layout · 16 pages</small></div>
+    <div class="actions"><a class="button primary" href="../output/pdf/business-introduction-en.pdf" download="business-introduction-en.pdf">Download PDF</a><button class="button" type="button" onclick="window.print()">Print or save as PDF</button></div>
+  </div>
+
+  <section class="sheet cover" id="page-1">
+    <div class="running"><span>Business introduction</span><span>30 September 2026</span></div>
+    <p class="kicker">Employee handover · business guide</p>
+    <h1>Web3 Business and Support Portfolio Guide</h1>
+    <p class="lede">A practical introduction to the company-builder model and the 14 products named in the support handover. Written for a colleague who needs to understand the business before taking over day-to-day coordination.</p>
+    <div class="metrics">
+      <div class="card"><div class="number">14</div><div class="metric-label">projects in the confirmed support scope</div></div>
+      <div class="card"><div class="number">4</div><div class="metric-label">business families used in this guide</div></div>
+      <div class="card"><div class="number">1</div><div class="metric-label">shared role: cross-project support</div></div>
+    </div>
+    <div class="orientation">
+      <p class="callout-title">How to use this guide</p>
+      <p>Start with the business model on page 2, then learn the Web3 vocabulary and support checks on pages 3–6. Page 7 maps the portfolio; the later pages introduce every product and show website visuals. The final page gives a working reference and source trail.</p>
+      <p>This is a business introduction, not a live delivery report. Product descriptions and strategy statements are drawn from the supplied materials; they should not be read as confirmation that a feature, licence, partnership, or financial outcome is currently in force.</p>
+      <div class="anchor-list"><span>Company building</span><span>Trading</span><span>Wallets and payments</span><span>Digital assets</span><span>Consumer and AI</span></div>
+      <p class="callout-title" style="margin-top:7mm">Selected project logos</p>
+      <div class="logo-strip">
+        <div class="logo-card"><svg width="37" height="37" viewBox="0 0 100 100" role="img" aria-label="Verichain mark"><defs><linearGradient id="veri-logo" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#0284c7"/><stop offset=".55" stop-color="#00d2ff"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs><path d="M32 76C18 76 10 64 10 50S20 28 32 28C42 28 50 35 58 45L48 55C43 49 38 42 32 42C26 42 22 46 22 50C22 56 26 62 34 62C40 62 46 56 52 48L62 58C52 70 42 76 32 76Z" fill="#0284c7"/><path d="M68 24C82 24 90 36 90 50S80 72 68 72C58 72 50 65 42 55L52 45C57 51 62 58 68 58C74 58 78 54 78 50C78 44 74 38 66 38C60 38 54 44 48 52L38 42C48 30 58 24 68 24Z" fill="url(#veri-logo)"/><path d="M70 12L92 10L90 32L82 24L64 42L56 34L74 16Z" fill="#00d2ff"/></svg><span>VERICHAIN</span></div>
+        <div class="logo-card"><img src="solution-portfolio/assets/realsun-logo.png" alt="RealSun logo"><span>RealSun</span></div>
+        <div class="logo-card lart"><img src="solution-portfolio/assets/lart-logo.png" alt="LART logo"></div>
+      </div>
+    </div>
+    <div class="footer"><span>Internal orientation</span><span>01 / 16</span></div>
+  </section>
+
+  <section class="sheet" id="page-2">
+    <div class="running"><span>Business model</span><span>Guide · 2026</span></div>
+    <p class="kicker">01 · Business model</p>
+    <h2>How the company-builder model works</h2>
+    <p class="lede">The July 2026 strategy deck describes a Web3 company builder: the business helps a partner turn an idea or existing service into a structured product, contributes technical capability and infrastructure, and may participate in the venture through a negotiated commercial arrangement.</p>
+    <svg class="flow" viewBox="0 0 900 210" role="img" aria-label="Five-stage company builder process from partner need to review of participation and growth">
+      <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#68899b"/></marker></defs>
+      <g font-family="Arial, sans-serif" text-anchor="middle">
+        <rect x="24" y="51" width="148" height="88" rx="12" fill="#dfeef4" stroke="#92b7c8"/><text x="98" y="86" font-size="18" font-weight="bold" fill="#142d4a">1 · Identify</text><text x="98" y="110" font-size="14" fill="#435d70">Partner need</text>
+        <rect x="201" y="51" width="148" height="88" rx="12" fill="#e9e3f2" stroke="#b6a5c6"/><text x="275" y="86" font-size="18" font-weight="bold" fill="#142d4a">2 · Structure</text><text x="275" y="110" font-size="14" fill="#435d70">Scope and controls</text>
+        <rect x="378" y="51" width="148" height="88" rx="12" fill="#dfeef4" stroke="#92b7c8"/><text x="452" y="86" font-size="18" font-weight="bold" fill="#142d4a">3 · Build</text><text x="452" y="110" font-size="14" fill="#435d70">Product and tech</text>
+        <rect x="555" y="51" width="148" height="88" rx="12" fill="#e3f1e9" stroke="#9ec6ad"/><text x="629" y="86" font-size="18" font-weight="bold" fill="#142d4a">4 · Launch</text><text x="629" y="110" font-size="14" fill="#435d70">Operate and support</text>
+        <rect x="732" y="51" width="148" height="88" rx="12" fill="#f9efd8" stroke="#dbc287"/><text x="806" y="86" font-size="18" font-weight="bold" fill="#142d4a">5 · Review</text><text x="806" y="110" font-size="14" fill="#435d70">Growth and terms</text>
+        <path d="M173 95H196" stroke="#68899b" stroke-width="2.5" marker-end="url(#arrow)"/>
+        <path d="M350 95H373" stroke="#68899b" stroke-width="2.5" marker-end="url(#arrow)"/>
+        <path d="M527 95H550" stroke="#68899b" stroke-width="2.5" marker-end="url(#arrow)"/>
+        <path d="M704 95H727" stroke="#68899b" stroke-width="2.5" marker-end="url(#arrow)"/>
+      </g>
+      <text x="24" y="179" font-family="Arial,sans-serif" font-size="13" fill="#526277">Conceptual workflow from the strategy deck; actual sequence and obligations depend on each partner agreement.</text>
+    </svg>
+    <div class="grid2">
+      <div class="card soft"><h3>What can be contributed</h3><p>The strategy describes wallets, payment flows, blockchain components, marketplaces, smart contracts, product design, and market-entry support as reusable capabilities. The exact contribution depends on the partner and the product being built.</p></div>
+      <div class="card soft"><h3>How participation can work</h3><p>The deck discusses equity, token allocation, revenue sharing, and other long-term upside as possible structures. They are alternatives to be negotiated, not terms that automatically apply to all 14 projects.</p></div>
+    </div>
+    <div class="band"><p><strong>Important boundary.</strong> Legal structure, regulated activities, asset handling, token terms, and public claims require project-specific review. A product profile is not evidence of an operating licence or a live financial service.</p></div>
+    <div class="footer"><span>Business model</span><span>02 / 16</span></div>
+  </section>
+
+  <section class="sheet" id="page-3">
+    <div class="running"><span>Foundations · 1 of 4</span><span>Guide · 2026</span></div>
+    <p class="kicker">02 · Foundation vocabulary</p>
+    <h2>What Web3 and blockchain mean</h2>
+    <p class="lede">These terms describe a design approach and its underlying record system. They do not, by themselves, tell you whether a specific feature is live, decentralised end to end, or suitable for a particular customer.</p>
+    <div class="grid2">
+      <div class="definition"><h3>Web3</h3><p>An umbrella term for internet services that use open networks and digital assets to give users more direct control over identity, value, or participation. A Web3 product can still have conventional websites, databases, support teams, and commercial partners.</p><p class="example"><strong>In this portfolio:</strong> a wallet-connected trading screen is a Web3 journey; an AI blogging service should not be called blockchain-based without product evidence.</p></div>
+      <div class="definition"><h3>Blockchain</h3><p>A shared transaction record maintained by a network under agreed rules. Transactions are grouped into blocks and validated through a consensus process. The chain is useful when multiple parties need a verifiable record without relying on one database operator.</p><p class="example"><strong>Practical limit:</strong> it records network state; it cannot prove that every off-chain product claim or real-world asset description is true.</p></div>
+    </div>
+    <p class="label">A simplified blockchain journey</p>
+    <div class="concept-steps"><div><strong>1 · Request</strong>User prepares a transfer or contract action.</div><div><strong>2 · Sign</strong>An authorised account signs the instruction.</div><div><strong>3 · Validate</strong>The network checks and includes it in a block.</div><div><strong>4 · Inspect</strong>The result can be checked by transaction hash.</div></div>
+    <div class="grid2">
+      <div class="card soft"><h3>On-chain vs off-chain</h3><p><strong>On-chain</strong> means a transaction or state is recorded on the network. <strong>Off-chain</strong> means it lives in an app, partner system, payment processor, or ordinary database. A single user journey may cross both; ask which step failed.</p></div>
+      <div class="card soft"><h3>Public, private, and layers</h3><p>A <strong>public chain</strong> allows broad participation and independent inspection. A <strong>permissioned network</strong> restricts participants. A <strong>layer 2</strong> processes activity outside a base chain and anchors results to it. Never assume two networks share balances or addresses in the same way.</p></div>
+    </div>
+    <div class="band"><p><strong>Support translation.</strong> If a customer says “the blockchain is broken,” first locate the chain, wallet address, transaction hash, time, and intended action. A loading screen, missing app record, rejected transaction, and confirmed transfer are four different cases.</p></div>
+    <p class="source-note">Technical basis: ethereum.org/web3/ and ethereum.org/developers/docs/intro-to-ethereum/; the project example is an interpretation of the local portfolio profiles.</p>
+    <div class="footer"><span>Web3 and blockchain fundamentals</span><span>03 / 16</span></div>
+  </section>
+
+  <section class="sheet" id="page-4">
+    <div class="running"><span>Foundations · 2 of 4</span><span>Guide · 2026</span></div>
+    <p class="kicker">03 · Accounts and transactions</p>
+    <h2>Wallets, keys, networks and gas</h2>
+    <p class="lede">A wallet is the user's interface to an account. The network holds the account state; the wallet helps a user view it and authorise actions. This distinction is central to support triage.</p>
+    <div class="grid2">
+      <div class="definition"><h3>Address, private key, recovery phrase</h3><p>An <strong>address</strong> is a public identifier used to receive or inspect assets. A <strong>private key</strong> authorises actions from an account. A <strong>recovery phrase</strong> may restore a wallet's keys. Neither a private key nor recovery phrase is a support diagnostic and neither should be requested, pasted into a ticket, or shared.</p></div>
+      <div class="definition"><h3>Custody and connection</h3><p>In <strong>self-custody</strong>, the user controls the keys. In <strong>custodial</strong> models, a provider controls keys or account access on the user's behalf. <strong>Connecting a wallet</strong> identifies an account to an app; it is not necessarily a transfer. A signature can mean login, approval, or a transaction—read the request before confirming.</p></div>
+    </div>
+    <p class="label">When a user sends a token</p>
+    <div class="concept-steps"><div><strong>Choose network</strong>Chain and asset contract must match the destination.</div><div><strong>Review details</strong>Check recipient, amount, permissions and fee.</div><div><strong>Sign and broadcast</strong>Wallet authorises; a transaction hash may appear.</div><div><strong>Verify result</strong>Check explorer status and app-side display separately.</div></div>
+    <div class="grid2">
+      <div class="card soft"><h3>Transaction and gas</h3><p>A <strong>transaction</strong> is a submitted state-changing instruction. <strong>Gas</strong> measures computation on Ethereum-like networks; a fee pays for execution and may be charged even if execution fails. “Pending,” “failed,” and “confirmed” are not interchangeable.</p></div>
+      <div class="card soft"><h3>Network mismatch</h3><p>Many assets exist on multiple networks. The same-looking token name does not guarantee the same contract or transfer path. Before escalation, record the network, token contract if known, address, hash, and whether the receiving product supports that network.</p></div>
+    </div>
+    <div class="band"><p><strong>First-response rule.</strong> Never ask for a seed phrase, private key, one-time code, or remote-control access. Never promise reversal of an on-chain transfer. If funds or credentials may be at risk, escalate under the applicable security or payments procedure.</p></div>
+    <p class="source-note">Technical basis: ethereum.org/developers/docs/accounts/, ethereum.org/developers/docs/transactions/, ethereum.org/developers/docs/gas/, and ethereum.org/wallets/.</p>
+    <div class="footer"><span>Wallet and transaction fundamentals</span><span>04 / 16</span></div>
+  </section>
+
+  <section class="sheet" id="page-5">
+    <div class="running"><span>Foundations · 3 of 4</span><span>Guide · 2026</span></div>
+    <p class="kicker">04 · Digital asset vocabulary</p>
+    <h2>Tokens, NFTs and smart contracts</h2>
+    <p class="lede">The vocabulary below tells a colleague what kind of object or automated rule a customer may be using. It does not establish ownership rights, redemption rights, investment value, or product availability.</p>
+    <div class="grid2">
+      <div class="definition"><h3>Native coin vs token</h3><p>A <strong>native coin</strong> belongs to a network's base protocol, such as ETH on Ethereum. A <strong>token</strong> is generally defined by a smart contract on a network. Token name and logo alone are insufficient identification; contract address and network matter.</p><p class="example"><strong>Support example:</strong> “I have the token but cannot send it” may mean insufficient native coin for the network fee.</p></div>
+      <div class="definition"><h3>Fungible token vs NFT</h3><p><strong>Fungible</strong> units are interchangeable within one token definition; ERC-20 is a common Ethereum standard. A <strong>non-fungible token</strong> (NFT) identifies a distinct item; ERC-721 is one standard. An NFT can point to media or rights, but the token alone does not establish copyright or legal title.</p><p class="example"><strong>In this portfolio:</strong> RealSun NFT Mall and LART involve NFT-oriented journeys.</p></div>
+    </div>
+    <div class="definition"><h3>Smart contract and dapp</h3><p>A <strong>smart contract</strong> is code deployed to a blockchain that executes defined rules when called. A <strong>dapp</strong> (decentralised application) is a user-facing service that interacts with network accounts or contracts. The visible web interface may still be centrally hosted. Contract code, permissions, fees, and upgrade control all affect a user's risk.</p></div>
+    <div class="grid2">
+      <div class="card soft"><h3>Approvals and permissions</h3><p>A token approval can allow a contract to spend up to an authorised amount. It is different from completing a swap or purchase. When a customer reports an unexpected prompt, capture its contract address and requested action; do not tell them to sign blindly.</p></div>
+      <div class="card soft"><h3>Stablecoin and RWA</h3><p>A <strong>stablecoin</strong> aims to track a reference value; the mechanism and redemption claim vary by issuer. <strong>Real-world asset</strong> (RWA) tokenisation links a digital record to an off-chain asset or right; the legal and custody structure must be verified separately.</p></div>
+    </div>
+    <div class="band"><p><strong>Explain with precision.</strong> Say “a token may represent…” rather than “this token proves ownership.” For NFT and RWA questions, separate the on-chain record, the underlying file or asset, and the legal terms governing the customer's rights.</p></div>
+    <p class="source-note">Technical basis: ethereum.org/developers/docs/smart-contracts/, ethereum.org/developers/docs/standards/tokens/erc-20/, and ethereum.org/developers/docs/standards/tokens/erc-721/.</p>
+    <div class="footer"><span>Token and contract fundamentals</span><span>05 / 16</span></div>
+  </section>
+
+  <section class="sheet" id="page-6">
+    <div class="running"><span>Foundations · 4 of 4</span><span>Guide · 2026</span></div>
+    <p class="kicker">05 · Portfolio concepts in practice</p>
+    <h2>Translate jargon into support questions</h2>
+    <p class="lede">Use the customer action, not the marketing category, as the starting point. These are working definitions for routing—not a statement that every described feature is currently deployed.</p>
+    <table class="simple-table">
+      <thead><tr><th style="width:24%">Term</th><th style="width:45%">Plain-English meaning</th><th>Ask or verify</th></tr></thead>
+      <tbody>
+        <tr><td>DEX / perpetual</td><td>A decentralised exchange connects a wallet to a trading process. A perpetual is a derivative position without a fixed expiry; leverage, funding and liquidation may apply.</td><td>Verichain: wallet, market, order/position ID, data source; route trading-risk questions.</td></tr>
+        <tr><td>OTC / listing</td><td>Over-the-counter means a negotiated trade outside a central order book. A listing is an offer to sell, not proof that settlement occurred.</td><td>BuyZone: listing, counterparty, network, payment and settlement stage.</td></tr>
+        <tr><td>DeFi / staking</td><td>DeFi uses financial rules encoded in network applications. Staking can mean protocol validation or a product-specific deposit/reward mechanism—these are different.</td><td>Identify exact contract/product; never quote an unverified yield or guarantee.</td></tr>
+        <tr><td>Payment / QR / card</td><td>A QR code may encode a payment request or address; a card introduces issuer, processor, merchant and settlement responsibilities.</td><td>For HUBpay, ZetaPay, BlockPay, StarPay or TRJ, identify which party owns each step.</td></tr>
+        <tr><td>AR / AI / prediction</td><td>Augmented reality overlays digital content on physical space; AI generates or assists content; a prediction product records forecasts or outcomes.</td><td>Do not infer a blockchain transaction from AR, AI or community activity alone.</td></tr>
+      </tbody>
+    </table>
+    <div class="rule"></div>
+    <h3>Minimum handover record for a support issue</h3>
+    <div class="concept-steps"><div><strong>Who and what</strong>Project, user role and intended action.</div><div><strong>Where</strong>App version, device, network and wallet type.</div><div><strong>Evidence</strong>Time, screenshot, error, order ID or transaction hash.</div><div><strong>Impact and owner</strong>Funds/rights at risk, urgency and next team.</div></div>
+    <p class="small">Record only the data allowed by the team's privacy and security rules. A transaction hash is generally useful; secret credentials are not. Keep the customer's report separate from a verified network or product finding.</p>
+    <div class="band"><p><strong>Escalation boundary.</strong> Route suspected asset loss, security compromise, regulated payments, trading risk, legal rights, and public claims to the responsible specialist. Support can clarify the journey and evidence; it cannot validate a licence, promise recovery, or decide financial outcomes.</p></div>
+    <div class="footer"><span>Support translation guide</span><span>06 / 16</span></div>
+  </section>
+
+  <section class="sheet" id="page-7">
+    <div class="running"><span>Portfolio map</span><span>Guide · 2026</span></div>
+    <p class="kicker">06 · Portfolio map</p>
+    <h2>One support scope, four business families</h2>
+    <p>The handover owner confirmed 14 project names within the support remit. Grouping them by customer job makes it easier to route questions, compare related products, and avoid assuming that all projects have the same audience or operating model.</p>
+    <p class="label">Project count by family</p>
+    <div class="bar-row"><span>Trading and markets</span><div class="bar-track"><div class="bar alt" style="width:33.33%"></div></div><strong>2</strong></div>
+    <div class="bar-row"><span>Wallets and payments</span><div class="bar-track"><div class="bar" style="width:100%"></div></div><strong>6</strong></div>
+    <div class="bar-row"><span>Digital assets and content</span><div class="bar-track"><div class="bar gold" style="width:50%"></div></div><strong>3</strong></div>
+    <div class="bar-row"><span>Consumer and AI</span><div class="bar-track"><div class="bar gray" style="width:50%"></div></div><strong>3</strong></div>
+    <p class="mini">Counts reflect the 14 names confirmed for support, not company-wide revenue, headcount, or active production deployments.</p>
+    <div class="rule"></div>
+    <p class="label">How the product layers relate</p>
+    <div class="stack">
+      <div class="layer"><strong>User experience</strong><span>Trading, shopping, music, art, prediction, exploration, and AI content workflows</span></div>
+      <div class="layer"><strong>Product services</strong><span>Wallet activity, merchant tools, order journeys, rewards, listings, NFTs, and community features</span></div>
+      <div class="layer"><strong>Foundations</strong><span>Identity, payments, blockchain integration, partner operations, compliance review, and support</span></div>
+    </div>
+    <p class="small" style="margin-top:4mm">These layers are a reading aid, not a claim that every project shares one codebase or infrastructure stack.</p>
+    <div class="rule"></div>
+    <h3>What support means across the portfolio</h3>
+    <p>Support provides context, helps explain product journeys, records questions and issues, and routes them to the appropriate product, technical, business, or regulated partner team. Support is not the product owner and should not independently confirm launch status, contractual terms, licensing, investment returns, or incident resolution.</p>
+    <div class="footer"><span>Portfolio map</span><span>07 / 16</span></div>
+  </section>
+
+  <section class="sheet" id="page-8">
+    <div class="running"><span>Trading and markets</span><span>Guide · 2026</span></div>
+    <p class="kicker">07 · Portfolio briefs</p>
+    <h2>Trading and market access</h2>
+    <p class="lede">These products help users find a market and express an intention to trade. They differ in instrument and transaction model: Verichain is positioned around perpetual trading, while BuyZone is an OTC marketplace for direct listings and offers.</p>
+    <div class="project">
+      <div class="type">Decentralised trading</div><h3>Verichain</h3>
+      <p><strong>Business purpose.</strong> Verichain presents a self-custodial perpetual exchange experience. A user connects a wallet, reviews market information such as prices, charts and an order book, and submits a trading instruction through the connected infrastructure.</p>
+      <p><strong>Who it serves.</strong> Crypto traders who need a market-discovery and execution interface while retaining control of their wallet. The local repository contains the Verichain application, so product questions may connect directly to its user interface and integrations.</p>
+      <p class="lens"><strong>Support lens:</strong> distinguish an interface or wallet-connection issue from order execution, market data, and third-party infrastructure questions. Do not interpret trading outcomes or give investment advice.</p>
+    </div>
+    <div class="project">
+      <div class="type">Peer-to-peer OTC marketplace</div><h3>BuyZone</h3>
+      <p><strong>Business purpose.</strong> BuyZone is presented as a marketplace for users to list and negotiate transactions in tokens or NFTs across supported networks. The product profiles describe fixed-price and offer or bidding routes, alongside affiliate-style participation.</p>
+      <p><strong>Who it serves.</strong> Sellers seeking a listing surface and buyers seeking a counterparty and a transparent path from discovery to a proposed transaction. Its marketplace logic is different from a perpetual trading screen or a conventional liquidity-pool swap.</p>
+      <p class="lens"><strong>Support lens:</strong> identify the asset, network, listing, offer, wallet, and transaction step involved before routing an issue. A marketing description of market behaviour is not a guarantee of price stability or liquidity.</p>
+    </div>
+    <p class="label">Quick comparison</p>
+    <table class="simple-table"><thead><tr><th>Question</th><th>Verichain</th><th>BuyZone</th></tr></thead><tbody>
+      <tr><td>Primary user action</td><td>Review a market and place a perpetual trade</td><td>Create or respond to a token or NFT listing</td></tr>
+      <tr><td>Core support context</td><td>Wallet, market data, order flow</td><td>Wallet, network, listing, offer flow</td></tr>
+    </tbody></table>
+    <div class="footer"><span>Trading and markets · 2 projects</span><span>08 / 16</span></div>
+  </section>
+
+  <section class="sheet" id="page-9">
+    <div class="running"><span>Wallets and payments</span><span>Guide · 2026</span></div>
+    <p class="kicker">08 · Portfolio briefs</p>
+    <h2>Wallets and merchant journeys</h2>
+    <p class="lede">This first payment group begins with value held in an account or wallet and follows it into a transfer, shop, or merchant interaction. Similar menus can conceal different commercial purposes, so identify the user's actual journey before classifying an issue.</p>
+    <div class="project">
+      <div class="type">Ecosystem wallet</div><h3>RealSun Wallet</h3>
+      <p><strong>Business purpose.</strong> The wallet is the account and value-access layer of the RealSun solar-asset ecosystem. Portfolio materials describe token access, peer-to-peer transfer, QR transfer, and swap functions, including assets such as RSP, RSC, ETH, and USDT.</p>
+      <p><strong>Who it serves.</strong> Participants who need to hold or move value while interacting with RealSun services, including the related NFT marketplace. The wallet is best understood as an entry point to the broader ecosystem rather than a standalone merchant storefront.</p>
+      <p class="lens"><strong>Support lens:</strong> establish the asset, network, address or QR action, and the user's intended next step. Treat any claim about asset backing or redemption as a separate, source-dependent question.</p>
+    </div>
+    <div class="project">
+      <div class="type">Membership and merchant payment</div><h3>HUBpay</h3>
+      <p><strong>Business purpose.</strong> HUBpay combines a wallet or point balance with QR-style merchant payment, value transfer, swap, and reward journeys. Its business story centres on helping a member use value inside a merchant or community environment.</p>
+      <p><strong>Who it serves.</strong> Members who receive or hold value and merchants who accept it. The product is closest to a membership-payment experience, where a successful transaction may be followed by points, history, or rewards.</p>
+      <p class="lens"><strong>Support lens:</strong> distinguish balance, transfer, checkout, merchant acceptance, and rewards issues. Record the transaction context before asking a product or payment team to investigate.</p>
+    </div>
+    <div class="project">
+      <div class="type">Wallet-to-commerce hub</div><h3>ZetaPay</h3>
+      <p><strong>Business purpose.</strong> ZetaPay connects point or crypto account activity with a fuller merchant-commerce path: discover a merchant, browse a shop, prepare a cart, check out, and review orders. Merchant registration and dashboard views extend the product beyond a consumer wallet.</p>
+      <p><strong>Who it serves.</strong> Consumers using stored value to purchase, and merchants managing products and orders. The useful mental model is a connected retail journey, not a collection of unrelated payment buttons.</p>
+      <p class="lens"><strong>Support lens:</strong> locate the issue in account funding, merchant discovery, cart, checkout, order management, or history. The handoff may involve different teams at each step.</p>
+    </div>
+    <div class="footer"><span>Wallets and payments · projects 1–3 of 6</span><span>09 / 16</span></div>
+  </section>
+
+  <section class="sheet" id="page-10">
+    <div class="running"><span>Wallets and payments</span><span>Guide · 2026</span></div>
+    <p class="kicker">09 · Portfolio briefs</p>
+    <h2>Cards, stores and cross-border access</h2>
+    <p class="lede">The second payment group adds a distinctive operating layer: prepaid card registration, merchant-store management, or a proposed service for workers moving between countries. These layers may rely on regulated partners and should not be conflated with a generic wallet.</p>
+    <div class="project">
+      <div class="type">Prepaid card and wallet</div><h3>BlockPay</h3>
+      <p><strong>Business purpose.</strong> BlockPay places card registration and a prepaid card journey alongside wallet, payment, transfer, deposit, withdrawal, and swap functions. Coupons, gifts, referral routes, and merchant tools form an engagement layer around transactions.</p>
+      <p><strong>Who it serves.</strong> Cardholders who need a path from registration and value preparation to payment, plus merchants or operators who interact with that payment activity.</p>
+      <p class="lens"><strong>Support lens:</strong> establish whether the issue concerns card access, value movement, merchant payment, or a promotional feature. Card issuance and regulated money movement require the relevant partner's confirmation.</p>
+    </div>
+    <div class="project">
+      <div class="type">Account and merchant activity</div><h3>StarPay</h3>
+      <p><strong>Business purpose.</strong> StarPay combines wallet, pay, receive, transfer, deposit, withdrawal, and swap routes with merchant stores, products, orders, shopping, and checkout. Gifts, referrals, and Mission Hunter add reasons to return beyond a single payment.</p>
+      <p><strong>Who it serves.</strong> Members managing account activity and merchants managing a small storefront or order flow. The product brief connects transaction history to both commerce and engagement.</p>
+      <p class="lens"><strong>Support lens:</strong> identify whether the user is acting as consumer, merchant, or campaign participant. These roles may see different screens and need different issue owners.</p>
+    </div>
+    <div class="project">
+      <div class="type">Cross-border prepaid proposal</div><h3>TRJ</h3>
+      <p><strong>Business purpose.</strong> The TRJ proposal describes a prepaid card and wallet service for workers preparing to move from Korea to Thailand. Its proposed journey starts before arrival, then extends to local spending, payroll-related use, and ongoing account support through licensed issuer and processing partners.</p>
+      <p><strong>Who it serves.</strong> Eligible workers, employers or distribution partners, and regulated payment providers. The proposal positions TRJ as an orchestrator of the customer experience across those parties.</p>
+      <p class="lens"><strong>Support lens:</strong> present TRJ as a proposal unless a separate approved launch record establishes otherwise. Do not imply that issuing, settlement, or payroll functionality is already operating.</p>
+    </div>
+    <div class="footer"><span>Wallets and payments · projects 4–6 of 6</span><span>10 / 16</span></div>
+  </section>
+
+  <section class="sheet" id="page-11">
+    <div class="running"><span>Digital assets and content</span><span>Guide · 2026</span></div>
+    <p class="kicker">10 · Portfolio briefs</p>
+    <h2>Assets, art and music</h2>
+    <p class="lede">These businesses centre on a piece of content or an asset-linked story. The user's first question is often about what is being represented, how it is discovered, and what participation or ownership means in that particular product.</p>
+    <div class="project">
+      <div class="type">Solar asset marketplace</div><h3>RealSun NFT Mall</h3>
+      <p><strong>Business purpose.</strong> RealSun NFT Mall presents solar-plant information and operating data alongside a wallet-connected marketplace for Solar NFTs. Its business narrative links a digital item to a renewable-energy project and related ecosystem participation.</p>
+      <p><strong>Who it serves.</strong> Users exploring Solar NFTs and participants already using RealSun Wallet. The wallet and marketplace are related products, but one manages value while the other focuses on discovering and transacting around listed NFTs.</p>
+      <p class="lens"><strong>Support lens:</strong> separate questions about marketplace navigation, NFT records, underlying solar-project information, and any legal or economic rights. Never infer a right from the NFT label alone.</p>
+    </div>
+    <div class="project">
+      <div class="type">Digital art marketplace</div><h3>LART</h3>
+      <p><strong>Business purpose.</strong> LART is positioned as a digital-art and NFT marketplace for artists and collectors. Public product material includes Marketplace, Create NFT, collections, artist profiles, wallet connection, and a story around provenance and art recovery.</p>
+      <p><strong>Who it serves.</strong> Artists who publish work and collectors who discover, connect, and collect. Their journeys meet in the marketplace but require different guidance: creation and presentation on one side, discovery and transaction on the other.</p>
+      <p class="lens"><strong>Support lens:</strong> first identify the participant role, artwork or collection, wallet step, and transaction stage. Provenance and recovery claims need the underlying evidence or policy.</p>
+    </div>
+    <div class="project">
+      <div class="type">Music and creator community</div><h3>SMFI</h3>
+      <p><strong>Business purpose.</strong> SocialMusicFi (SMFI) describes a Web3 music and social environment where artists upload work, listeners engage, and rewards or NFT features can connect participation to the creator economy. Competitions and fan interaction are part of the broader concept.</p>
+      <p><strong>Who it serves.</strong> Artists seeking distribution and engagement, and fans who listen or join community activity. The product's commercial story depends on creator participation and a clear reward mechanism.</p>
+      <p class="lens"><strong>Support lens:</strong> keep content access, artist account, engagement, and reward questions distinct. Do not promise a royalty rate or payout without current approved terms.</p>
+    </div>
+    <div class="footer"><span>Digital assets and content · 3 projects</span><span>11 / 16</span></div>
+  </section>
+
+  <section class="sheet" id="page-12">
+    <div class="running"><span>Consumer and AI</span><span>Guide · 2026</span></div>
+    <p class="kicker">11 · Portfolio briefs</p>
+    <h2>Experiences, communities and automation</h2>
+    <p class="lede">These three products start from a user activity rather than a payment: exploring a place, publishing content, or making a prediction. Their value depends on a complete participation journey and repeat engagement.</p>
+    <div class="project">
+      <div class="type">AR and Web3 lifestyle</div><h3>AR Treasure Life</h3>
+      <p><strong>Business purpose.</strong> AR Treasure Life combines an augmented-reality treasure hunt with a broader lifestyle ecosystem. Public material connects discovery to TRZ, a wallet, marketplace, shopping, mobility, staking, community, and NFT concepts.</p>
+      <p><strong>Who it serves.</strong> People motivated by location-based discovery and a community that returns for digital utility. The treasure hunt is the entry point; the surrounding services are possible continuation paths.</p>
+      <p class="lens"><strong>Support lens:</strong> determine whether the question concerns the AR experience, account or wallet, rewards, or a linked marketplace service. Do not assume every proposed ecosystem module is available in one release.</p>
+    </div>
+    <div class="project">
+      <div class="type">AI content operations</div><h3>Canabi Auto Bloging</h3>
+      <p><strong>Business purpose.</strong> Canabi Auto Bloging turns a topic and keyword into an SEO-oriented article and image, with review, scheduling, and publishing across channels such as Naver, Blogger, and Tistory. The profile also lists batch posting, API access, usage analysis, and other content formats.</p>
+      <p><strong>Who it serves.</strong> Bloggers, marketing teams, and agencies that need recurring content production and channel coordination. Unlike the Web3 payment products, the core workflow is an editorial pipeline.</p>
+      <p class="lens"><strong>Support lens:</strong> identify the stage - brief, generation, edit, connection, schedule, publish, or reporting - plus the affected channel. Generated content still needs human review.</p>
+    </div>
+    <div class="project">
+      <div class="type">Community prediction</div><h3>PredicFuture</h3>
+      <p><strong>Business purpose.</strong> PredicFuture is presented as a community-driven prediction platform with idea submission, event detail, points, rankings, profiles, and gamified challenges. The basic journey moves from a contribution to an event context and then to visible standing in the community.</p>
+      <p><strong>Who it serves.</strong> Community members who submit ideas or predictions and follow their activity. The ranking and points layer encourages repeat participation.</p>
+      <p class="lens"><strong>Support lens:</strong> distinguish account access, submission, event rules, outcome recording, and points or ranking display. Avoid describing it as regulated wagering without a project-specific determination.</p>
+    </div>
+    <div class="footer"><span>Consumer and AI · 3 projects</span><span>12 / 16</span></div>
+  </section>
+
+  <section class="sheet" id="page-13">
+    <div class="running"><span>Visual reference</span><span>Guide · 2026</span></div>
+    <p class="kicker">12 · Visual reference</p>
+    <h2>Trading and payment websites</h2>
+    <p>These saved visuals help a new colleague recognise the products at a glance. A website capture reflects the page when it was saved; an illustration is a portfolio visual, not a screenshot of an operating service.</p>
+    <div class="visual-grid">
+      <figure class="visual-card"><img src="solution-portfolio/digital-platform-profiles/assets/screens/verichain-detail.png" alt="Verichain trading interface with chart and order panel"><figcaption class="visual-caption"><strong>Verichain</strong><span>Saved website capture</span></figcaption></figure>
+      <figure class="visual-card"><img src="solution-portfolio/digital-platform-profiles/assets/screens/buyzone.png" alt="BuyZone website landing page"><figcaption class="visual-caption"><strong>BuyZone</strong><span>Saved website capture</span></figcaption></figure>
+      <figure class="visual-card"><img src="solution-portfolio/digital-platform-profiles/assets/screens/realsun-wallet.png" alt="RealSun Wallet welcome screen"><figcaption class="visual-caption"><strong>RealSun Wallet</strong><span>Saved website capture</span></figcaption></figure>
+      <figure class="visual-card"><img src="solution-portfolio/digital-platform-profiles/assets/hubpay-hero.png" alt="HUBpay portfolio visual for wallet and payment"><figcaption class="visual-caption"><strong>HUBpay</strong><span>Portfolio illustration</span></figcaption></figure>
+      <figure class="visual-card"><img src="solution-portfolio/digital-platform-profiles/assets/emerging-heroes/zetapay-hero.png" alt="ZetaPay portfolio visual with digital wallet and payment terminal"><figcaption class="visual-caption"><strong>ZetaPay</strong><span>Portfolio illustration</span></figcaption></figure>
+      <div class="visual-note">Several payment product screenshots in the source set are blank or show loading states. For those products this guide uses clearly labelled portfolio illustrations instead of presenting them as live website evidence.</div>
+    </div>
+    <div class="footer"><span>Visual reference · trading and payments</span><span>13 / 16</span></div>
+  </section>
+
+  <section class="sheet" id="page-14">
+    <div class="running"><span>Visual reference</span><span>Guide · 2026</span></div>
+    <p class="kicker">13 · Visual reference</p>
+    <h2>Cards, cross-border access and art</h2>
+    <p>The visual style changes by product, but the underlying question remains the same: what action is the user trying to complete, and which team owns that journey?</p>
+    <div class="visual-grid">
+      <figure class="visual-card"><img src="solution-portfolio/digital-platform-profiles/assets/emerging-heroes/blockpay-hero.png" alt="BlockPay portfolio visual with prepaid cards"><figcaption class="visual-caption"><strong>BlockPay</strong><span>Portfolio illustration</span></figcaption></figure>
+      <figure class="visual-card"><img src="solution-portfolio/digital-platform-profiles/assets/emerging-heroes/starpay-hero.png" alt="StarPay portfolio visual with mobile payment"><figcaption class="visual-caption"><strong>StarPay</strong><span>Portfolio illustration</span></figcaption></figure>
+      <figure class="visual-card"><img src="business-introduction-assets/trj-proposal-cover.png" alt="TRJ prepaid card proposal cover showing an arrival journey"><figcaption class="visual-caption"><strong>TRJ</strong><span>Proposal cover capture</span></figcaption></figure>
+      <figure class="visual-card"><img src="solution-portfolio/digital-platform-profiles/assets/screens/realsun-nft.png" alt="RealSun NFT Mall website landing page"><figcaption class="visual-caption"><strong>RealSun NFT Mall</strong><span>Saved website capture</span></figcaption></figure>
+      <figure class="visual-card"><img src="solution-portfolio/digital-platform-profiles/assets/emerging-screens/lart.png" alt="LART digital art website"><figcaption class="visual-caption"><strong>LART</strong><span>Saved website capture</span></figcaption></figure>
+      <div class="visual-note">TRJ remains identified as a proposal in the business brief. The image is a capture of the proposal deck, not a claim that the proposed payment service has launched.</div>
+    </div>
+    <div class="footer"><span>Visual reference · cards and art</span><span>14 / 16</span></div>
+  </section>
+
+  <section class="sheet" id="page-15">
+    <div class="running"><span>Visual reference</span><span>Guide · 2026</span></div>
+    <p class="kicker">14 · Visual reference</p>
+    <h2>Music, experiences and AI</h2>
+    <p>The final four images show how different the user-facing products can be: listening to music, exploring an AR world, setting up content automation, and joining a prediction community.</p>
+    <div class="visual-grid">
+      <figure class="visual-card"><img src="solution-portfolio/digital-platform-profiles/assets/screens/smfi.png" alt="SMFI music and community interface"><figcaption class="visual-caption"><strong>SMFI</strong><span>Saved website capture</span></figcaption></figure>
+      <figure class="visual-card"><img src="solution-portfolio/digital-platform-profiles/assets/emerging-screens/artreasure.png" alt="AR Treasure Life website landing page"><figcaption class="visual-caption"><strong>AR Treasure Life</strong><span>Saved website capture</span></figcaption></figure>
+      <figure class="visual-card"><img src="solution-portfolio/digital-platform-profiles/assets/emerging-screens/canabi.png" alt="Canabi Auto Bloging website explaining AI article creation"><figcaption class="visual-caption"><strong>Canabi Auto Bloging</strong><span>Saved website capture</span></figcaption></figure>
+      <figure class="visual-card"><img src="solution-portfolio/digital-platform-profiles/assets/emerging-heroes/predicfuture-hero.png" alt="PredicFuture portfolio visual representing prediction and community"><figcaption class="visual-caption"><strong>PredicFuture</strong><span>Portfolio illustration</span></figcaption></figure>
+    </div>
+    <div class="band"><p><strong>Reading rule.</strong> Use these visuals to recognise a product and its intended journey. Confirm current screens, feature availability, and commercial terms from the responsible team before sharing externally.</p></div>
+    <div class="footer"><span>Visual reference · experiences and AI</span><span>15 / 16</span></div>
+  </section>
+
+  <section class="sheet" id="page-16">
+    <div class="running"><span>Reference guide</span><span>Guide · 2026</span></div>
+    <p class="kicker">15 · Working reference</p>
+    <h2>How to read and explain the portfolio</h2>
+    <div class="grid2">
+      <div><h3><span class="section-number">1</span>Identify the user</h3><p>Is the person a trader, wallet holder, merchant, artist, collector, listener, employer, content operator, or community member? A project can serve more than one role.</p></div>
+      <div><h3><span class="section-number">2</span>Locate the journey</h3><p>Ask which action the person is trying to complete: connect, discover, create, pay, transfer, check out, publish, or follow a result.</p></div>
+      <div><h3><span class="section-number">3</span>Separate product from claim</h3><p>A profile explains intended capability. Launch state, technical availability, legal rights, licence status, and commercial terms need a current authoritative source.</p></div>
+      <div><h3><span class="section-number">4</span>Route to the right owner</h3><p>Record the project, role, action, environment, evidence, and impact before passing the question to the responsible product, technical, business, or partner team.</p></div>
+    </div>
+    <div class="rule"></div>
+    <p class="label">Terms used in this guide</p>
+    <div class="term"><strong>Wallet</strong><span>An interface for viewing an account and authorising actions; custody and key control depend on the product.</span></div>
+    <div class="term"><strong>DEX / OTC</strong><span>Decentralised exchange / over-the-counter trading between counterparties. Product rules differ.</span></div>
+    <div class="term"><strong>NFT / RWA</strong><span>A distinct token identifier / a model linking real-world assets or rights to digital records. Legal rights need separate verification.</span></div>
+    <div class="term"><strong>In-kind equity</strong><span>Contributing technology, services, or other assets in return for negotiated participation rather than paying only cash.</span></div>
+    <div class="rule"></div>
+    <p class="label">Source documents</p>
+    <ol class="source-list">
+      <li><em>Proven Global Web3 Company Builder - In-Kind Equity Participation</em>, July 2026 presentation, especially pp. 3-4 and 16-19 for the company-builder model. Its 19+ portfolio claim is separate from the 14-project support scope confirmed for this handover.</li>
+      <li><code>docs/solution-portfolio/digital-platform-profiles/report.html</code> - core project profiles.</li>
+      <li><code>docs/solution-portfolio/digital-platform-profiles/emerging-detailed.html</code> - additional product profiles.</li>
+      <li><code>docs/solution-portfolio/trj-prepaid-card-proposal/index.html</code> - TRJ business proposal.</li>
+    </ol>
+    <p class="small" style="margin-top:4mm">Prepared as an internal orientation document on 30 September 2026. It deliberately excludes open tasks, deadlines, owner assignments, and a current operating-status report.</p>
+    <div class="footer"><span>Reference guide</span><span>16 / 16</span></div>
+  </section>
+</body>
+</html>
